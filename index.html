@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA DEX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202b40}
+.logo{font-size:26px;font-weight:bold;color:#7c83ff}
+nav a{color:#c6cce0;text-decoration:none;margin-left:22px}
+main{max-width:1100px;margin:70px auto;padding:20px}
+.hero{text-align:center;margin-bottom:55px}
+.hero h1{font-size:55px;margin:10px}
+.hero h1 span{color:#8585ff}
+.hero p{color:#aab4ca;font-size:17px}
+.panel{max-width:480px;margin:auto;padding:28px;background:#111a2c;border:1px solid #283651;border-radius:20px}
+.panel h2{margin-top:0}
+.token{padding:18px;background:#1c2940;border-radius:12px;margin:14px 0}
+.token small{color:#9caac2}
+.token input{width:100%;background:transparent;border:0;color:white;font-size:25px;margin-top:12px;outline:none}
+button{width:100%;padding:17px;border:0;border-radius:12px;background:#777aff;color:white;font-size:17px;font-weight:bold;cursor:pointer}
+button:hover{background:#6267eb}
+footer{text-align:center;color:#8290a8;padding:40px}
+@media(max-width:600px){.hero h1{font-size:38px}nav a{margin-left:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✦ NOVA DEX</div>
+<nav><a href="#">Trade</a><a href="#">Explore</a></nav>
+</header>
+<main>
+<section class="hero">
+<h1>Trade Beyond <span>Limits.</span></h1>
+<p>The Next Generation Solana Decentralized Exchange.</p>
+</section>
+<section class="panel">
+<h2>Swap Tokens</h2>
+<div class="token">
+<small>YOU PAY</small>
+<input type="number" placeholder="0.00">
+<small>SOL</small>
+</div>
+<div style="text-align:center;font-size:25px">↓</div>
+<div class="token">
+<small>YOU RECEIVE</small>
+<input type="number" placeholder="0.00">
+<small>SELECT TOKEN</small>
+</div>
+<button onclick="alert('Wallet connection coming soon!')">Connect Wallet</button>
+<p style="text-align:center;color:#8290a8;font-size:12px">Powered by Solana • NOVA DEX</p>
+</section>
+</main>
+<footer>© 2026 NOVA DEX. Built for the decentralized future.</footer>
+</body>
+</html>
