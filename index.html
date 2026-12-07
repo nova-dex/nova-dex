@@ -38,20 +38,32 @@ footer{text-align:center;color:#8290a8;padding:40px}
 <p>The Next Generation Solana Decentralized Exchange.</p>
 </section>
 <section class="panel">
-<h2>Swap Tokens</h2>
-<div class="token">
-<small>YOU PAY</small>
-<input type="number" placeholder="0.00">
-<small>SOL</small>
-</div>
-<div style="text-align:center;font-size:25px">↓</div>
-<div class="token">
-<small>YOU RECEIVE</small>
-<input type="number" placeholder="0.00">
-<small>SELECT TOKEN</small>
-</div>
-<button onclick="alert('Wallet connection coming soon!')">Connect Wallet</button>
-<p style="text-align:center;color:#8290a8;font-size:12px">Powered by Solana • NOVA DEX</p>
+
+<div id="jupiter-swap" style="width:100%; min-height:600px;"></div>
+
+<script src="https://plugin.jup.ag/plugin-v1.js"></script>
+<script>
+window.addEventListener("load", function () {
+  window.Jupiter.init({
+    displayMode: "integrated",
+    integratedTargetId: "jupiter-swap"
+  });
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
 </section>
 </main>
 <footer>© 2026 NOVA DEX. Built for the decentralized future.</footer>
