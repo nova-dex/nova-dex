@@ -50,8 +50,20 @@ window.addEventListener("load", function () {
   });
 });
 </script>
-
-
+<!-- NOVA DEX NETWORK SELECTOR -->
+<section id="nova-networks">
+  <h2>Select Network</h2>
+  <select id="networkSelect">
+    <option value="solana">Solana</option>
+    <option value="ethereum">Ethereum</option>
+    <option value="bsc">BNB Chain</option>
+  </select>
+</section>
+<script>
+document.getElementById("networkSelect").addEventListener("change", function() {
+  console.log("Selected network:", this.value);
+});
+</script>
 
 
 
