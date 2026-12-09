@@ -138,18 +138,24 @@ document.getElementById("connectEvmWallet").addEventListener("click", async func
 </main>
 <footer>© 2026 NOVA DEX. Built for the decentralized future.</footer>
 <script>
+
 async function connectNovaEvm() {
   const status = document.getElementById("evmWalletStatus");
 
   try {
     if (!window.ethereum) {
-      status.textContent = "Please open NOVA DEX in MetaMask or Trust Wallet browser.";
+      status.textContent = "Wallet not found.";
       return;
     }
 
     const accounts = await window.ethereum.request({
       method: "eth_requestAccounts"
     });
+
+    if (!Array.isArray(accounts) || accounts.length === 0) {
+      status.textContent = "No wallet account available.";
+      return;
+    }
 
     const chainId = await window.ethereum.request({
       method: "eth_chainId"
@@ -165,6 +171,56 @@ async function connectNovaEvm() {
     status.textContent = "Wallet connection failed.";
   }
 }
+
+if (window.ethereum) {
+  window.ethereum.on("accountsChanged", function(accounts) {
+    const status = document.getElementById("evmWalletStatus");
+
+    if (!accounts || accounts.length === 0) {
+      status.textContent = "Wallet disconnected.";
+    } else {
+      status.textContent =
+        "Connected: " +
+        accounts[0].slice(0, 6) + "..." +
+        accounts[0].slice(-4);
+    }
+  });
+
+  window.ethereum.on("chainChanged", function(chainId) {
+    const status = document.getElementById("evmWalletStatus");
+    status.textContent = "Network changed: " + chainId;
+  });
+}
+
+document.getElementById("connectEvmWallet")
+  .addEventListener("click", connectNovaEvm);
+
+
+
+  
+    
+  
+    
+    
+
+
+
+  
+
+    
+
+
+
+  
+      
+    
+    
+  
+
+
+
+  
+
 
 
 
