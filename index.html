@@ -114,26 +114,26 @@ document.getElementById("networkSelect").addEventListener("change", function() {
   </p>
 </section>
 
-<script>
-document.getElementById("connectEvmWallet").addEventListener("click", async function() {
-  const status = document.getElementById("evmWalletStatus");
 
-  try {
-    if (!window.ethereum) {
-      status.textContent = "Open NOVA DEX in MetaMask or Trust Wallet browser.";
-      return;
-    }
 
-    const accounts = await window.ethereum.request({
-      method: "eth_requestAccounts"
-    });
+  
 
-    status.textContent = "Connected: " + accounts[0].slice(0, 6) + "..." + accounts[0].slice(-4);
-  } catch (error) {
-    status.textContent = "Wallet connection cancelled or failed.";
-  }
-});
-</script>
+  
+    
+       
+      
+    
+
+    
+      
+    
+
+     
+  
+     
+  
+
+
 
 </main>
 <footer>© 2026 NOVA DEX. Built for the decentralized future.</footer>
