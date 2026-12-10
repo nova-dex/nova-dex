@@ -189,7 +189,28 @@ function shortAddr(a) {
 }
 
 els.connectEvmBtn.addEventListener("click", connectEvm);
+async function connectSolana() {
+  try {
+    const provider = window.phantom?.solana || window.solana;
+    if (!provider) {
+      els.solanaStatus.textContent = "Phantom wallet not found. Please install Phantom.";
+      return;
+    }
 
+    const response = await provider.connect();
+    const publicKey = response.publicKey.toString();
+    els.solanaStatus.textContent = "Connected: " + publicKey.slice(0, 6) + "..." + publicKey.slice(-4);
+
+  } catch (error) {
+    if (error.code === 4001) {
+      els.solanaStatus.textContent = "Connection rejected by user.";
+    } else {
+      els.solanaStatus.textContent = "Connection failed: " + (error.message || "unknown error");
+    }
+  }
+}
+
+els.connectSolanaBtn.addEventListener("click", connectSolana);
 if (window.ethereum) {
   window.ethereum.on("accountsChanged", function (accounts) {
     if (!accounts || accounts.length === 0) {
