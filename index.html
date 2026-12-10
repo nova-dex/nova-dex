@@ -175,8 +175,8 @@ async function connectEvm() {
 
     if (state.network === "ethereum") {
       await switchOrAddNetwork("ethereum");
-    } else if (state.network === "bsc") {
-      await switchOrAddNetwork("bsc");
+    
+      
     }
 
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
