@@ -127,12 +127,13 @@ function setNetwork(net) {
   if (isSolana) {
     els.networkMessage.textContent = "Solana network selected. Swap powered by Jupiter.";
   } else if (net === "ethereum") {
-    els.networkMessage.textContent = "Ethereum selected. EVM swap module is being prepared.";
+    els.networkMessage.textContent = "Ethereum selected. Please connect your wallet.";
+    switchOrAddNetwork("ethereum");
   } else if (net === "bsc") {
-    els.networkMessage.textContent = "BNB Chain selected. EVM swap module is being prepared.";
+    els.networkMessage.textContent = "BNB Chain selected. Please connect your wallet.";
+    switchOrAddNetwork("bsc");
   }
 }
-
 els.networkSelect.addEventListener("change", function () {
   setNetwork(this.value);
 });
