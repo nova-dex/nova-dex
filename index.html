@@ -142,7 +142,10 @@ function setNetwork(net) {
   els.solanaWrap.style.display = isSolana ? "block" : "none";
   els.evmWrap.style.display = isSolana ? "none" : "block";
   els.evmWallet.style.display = isSolana ? "none" : "block";
-
+const solanaWalletEl = document.getElementById("solana-wallet");
+  if (solanaWalletEl) {
+    solanaWalletEl.style.display = isSolana ? "block" : "none";
+  }
   if (isSolana) {
     els.networkMessage.textContent = "Solana network selected. Swap powered by Jupiter.";
   } else if (net === "ethereum") {
