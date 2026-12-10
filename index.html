@@ -148,22 +148,7 @@ const solanaWalletEl = document.getElementById("solana-wallet");
   }
   if (isSolana) {
     els.networkMessage.textContent = "Solana network selected. Swap powered by Jupiter.";
-  } else if (net === "ethereum") {
-    els.networkMessage.textContent = "Ethereum selected. Please connect your wallet.";
-    async function switchOrAddNetwork(net) {
-  if (!window.ethereum) return;
-  const targetChain = net === "ethereum" ? "0x1" : null;
-  if (!targetChain) return;
 
-  try {
-    await window.ethereum.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId: targetChain }]
-    });
-  } catch (error) {
-    console.warn("Ağ değiştirilemedi veya reddedildi:", error);
-  }
-}
   
     
     
