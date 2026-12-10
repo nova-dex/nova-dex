@@ -144,14 +144,23 @@ async function connectEvm() {
       els.evmStatus.textContent = "Wallet not found. Please install MetaMask.";
       return;
     }
+
+    if (state.network === "ethereum") {
+      await switchOrAddNetwork("ethereum");
+    } else if (state.network === "bsc") {
+      await switchOrAddNetwork("bsc");
+    }
+
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
     if (!Array.isArray(accounts) || accounts.length === 0) {
       els.evmStatus.textContent = "No wallet account available.";
       return;
     }
+
     state.evmAddress = accounts[0];
     state.evmChainId = await window.ethereum.request({ method: "eth_chainId" });
     els.evmStatus.textContent = "Connected: " + shortAddr(state.evmAddress) + " | Chain ID: " + state.evmChainId;
+
   } catch (error) {
     if (error && error.code === 4001) {
       els.evmStatus.textContent = "Connection rejected by user.";
