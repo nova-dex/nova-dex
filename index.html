@@ -187,6 +187,39 @@ window.addEventListener("load", function () {
   setNetwork("solana");
   initJupiter();
 });
+  /* ---------- EVM AĞ DEĞİŞTİRME VE BAĞLANTI ---------- */
+async function switchOrAddNetwork(net) {
+  if (!window.ethereum) return;
+  const chains = {
+    ethereum: "0x1", // Ethereum Mainnet
+    bsc: "0x38"      // BNB Smart Chain
+  };
+  const targetChain = chains[net];
+  if (!targetChain) return;
+
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: targetChain }]
+    });
+  } catch (error) {
+    // Eğer ağ cüzdanda yoksa eklemeyi dene (Sadece BSC için gerekli olabilir)
+    if (error.code === 4902 && net === "bsc") {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: "0x38",
+          chainName: "BNB Smart Chain",
+          nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+          rpcUrls: ["https://bsc-dataseed.binance.org/"],
+          blockExplorerUrls: ["https://bscscan.com/"]
+        }]
+      });
+    } else {
+      console.warn("Ağ değiştirilemedi veya reddedildi:", error);
+    }
+  }
+}
 </script>
 </body>
 </html>
