@@ -148,7 +148,11 @@ const solanaWalletEl = document.getElementById("solana-wallet");
   }
   if (isSolana) {
     els.networkMessage.textContent = "Solana network selected. Swap powered by Jupiter.";
-
+} else if (net === "ethereum") {
+    els.networkMessage.textContent = "Ethereum selected. Please connect your wallet.";
+    switchOrAddNetwork("ethereum");
+  }
+}
   
     
     
