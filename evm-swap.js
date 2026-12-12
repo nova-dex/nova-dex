@@ -1,8 +1,6 @@
 
 import {
   createPublicClient,
-  createWalletClient,
-  custom,
   http,
   parseAbi,
   parseEther,
@@ -16,24 +14,18 @@ import { bsc } from "viem/chains";
 const ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
 const WBNB = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
 
-const SLIPPAGE_BPS = 100; // %1
-const GAS_RESERVE = parseEther("0.0005");
-
 const publicClient = createPublicClient({
   chain: bsc,
   transport: http("https://bsc-dataseed.binance.org")
 });
 
 const routerABI = parseAbi([
-  "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)",
-  "function swapExactETHForTokensSupportingFeeOnTransferTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable"
+  "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)"
 ]);
 
 const tokenABI = parseAbi([
   "function decimals() view returns (uint8)"
 ]);
-
-let latestQuote = null;
 
 function initEvmSwap() {
   const root = document.getElementById("evm-swap-wrap");
@@ -72,21 +64,9 @@ function initEvmSwap() {
         Enter an amount and token address.
       </p>
 
-      <p id="nova-swap-info"
-        style="color:#aab4ca;font-size:12px;text-align:center;">
-        Slippage limit: 1%. Gas fee is additional.
-      </p>
-
-      <button id="nova-execute-swap" type="button"
-        style="display:none;width:100%;padding:14px;
-        border:0;border-radius:10px;background:#7770ff;
-        color:white;font-size:16px;font-weight:bold;">
-        Swap BNB
-      </button>
-
       <p style="color:#8290a8;font-size:12px;text-align:center;">
-        A transaction is requested only after you press Swap BNB
-        and approve it in your wallet.
+        READ-ONLY MODE: Price quotes only.
+        No swap transaction, token approval or transfer is available.
       </p>
     </div>
   `;
@@ -94,19 +74,18 @@ function initEvmSwap() {
   const amountInput = document.getElementById("nova-bnb-amount");
   const tokenInput = document.getElementById("nova-token-address");
   const quoteButton = document.getElementById("nova-get-quote");
-  const swapButton = document.getElementById("nova-execute-swap");
   const result = document.getElementById("nova-quote-result");
 
   quoteButton.addEventListener("click", async () => {
-    latestQuote = null;
-    swapButton.style.display = "none";
-
     try {
       const amount = amountInput.value.trim();
       const tokenText = tokenInput.value.trim();
 
-      if (!amount || !Number.isFinite(Number(amount)) ||
-          Number(amount) <= 0) {
+      if (
+        !amount ||
+        !Number.isFinite(Number(amount)) ||
+        Number(amount) <= 0
+      ) {
         result.textContent = "Enter a valid BNB amount.";
         return;
       }
@@ -117,6 +96,11 @@ function initEvmSwap() {
       }
 
       const token = getAddress(tokenText);
+
+      if (token.toLowerCase() === WBNB.toLowerCase()) {
+        result.textContent = "Enter a token other than WBNB.";
+        return;
+      }
 
       quoteButton.disabled = true;
       result.textContent = "Getting live PancakeSwap quote...";
@@ -136,140 +120,17 @@ function initEvmSwap() {
         args: [amountIn, [WBNB, token]]
       });
 
-      latestQuote = { amountIn, token, decimals };
-
       result.textContent =
         "Estimated output: " +
         formatUnits(amounts[1], decimals) +
         " tokens";
 
-      swapButton.style.display = "block";
-
     } catch (error) {
-      console.error(error);
+      console.error("NOVA quote error:", error);
       result.textContent =
-        "Quote unavailable. Check the token address.";
+        "Quote unavailable. Check the token address or try again.";
     } finally {
       quoteButton.disabled = false;
-    }
-  });
-
-  swapButton.addEventListener("click", async () => {
-    if (!latestQuote) {
-      result.textContent = "Get a fresh quote first.";
-      return;
-    }
-
-    try {
-      swapButton.disabled = true;
-      result.textContent = "Checking wallet and network...";
-
-      if (!window.ethereum) {
-        throw new Error("Open NOVA DEX inside your wallet browser.");
-      }
-
-      const walletClient = createWalletClient({
-        chain: bsc,
-        transport: custom(window.ethereum)
-      });
-
-      const accounts = await walletClient.getAddresses();
-
-      if (!accounts.length) {
-        throw new Error("Connect your wallet first.");
-      }
-
-      const account = accounts[0];
-      const chainId = await walletClient.getChainId();
-
-      if (chainId !== 56) {
-        throw new Error("Please select BNB Smart Chain.");
-      }
-
-      const balance = await publicClient.getBalance({
-        address: account
-      });
-
-      if (balance < latestQuote.amountIn + GAS_RESERVE) {
-        throw new Error(
-          "Insufficient BNB for the amount and gas reserve."
-        );
-      }
-
-      result.textContent = "Refreshing price quote...";
-
-      const freshAmounts = await publicClient.readContract({
-        address: ROUTER,
-        abi: routerABI,
-        functionName: "getAmountsOut",
-        args: [
-          latestQuote.amountIn,
-          [WBNB, latestQuote.token]
-        ]
-      });
-
-      const minOut =
-        freshAmounts[1] *
-        BigInt(10000 - SLIPPAGE_BPS) /
-        10000n;
-
-      const deadline = BigInt(
-        Math.floor(Date.now() / 1000) + 1200
-      );
-
-      const confirmed = window.confirm(
-        "You are about to swap BNB for the selected token. " +
-        "Slippage limit: 1%. Continue to wallet confirmation?"
-      );
-
-      if (!confirmed) {
-        result.textContent = "Swap cancelled.";
-        return;
-      }
-
-      result.textContent = "Waiting for wallet approval...";
-
-      const hash = await walletClient.writeContract({
-        account,
-        chain: bsc,
-        address: ROUTER,
-        abi: routerABI,
-        functionName:
-          "swapExactETHForTokensSupportingFeeOnTransferTokens",
-        args: [
-          minOut,
-          [WBNB, latestQuote.token],
-          account,
-          deadline
-        ],
-        value: latestQuote.amountIn
-      });
-
-      result.textContent =
-        "Transaction submitted: " + hash;
-
-      const receipt = await publicClient.waitForTransactionReceipt({
-        hash
-      });
-
-      if (receipt.status !== "success") {
-        throw new Error("Transaction failed on the blockchain.");
-      }
-
-      result.textContent =
-        "Swap successful! Transaction: " + hash;
-
-      latestQuote = null;
-      swapButton.style.display = "none";
-
-      showBnbBalance();
-
-    } catch (error) {
-      console.error("NOVA swap error:", error);
-      result.textContent =
-        error.shortMessage || error.message || "Swap failed.";
-    } finally {
-      swapButton.disabled = false;
     }
   });
 }
@@ -322,11 +183,4 @@ if (connectButton) {
 if (window.ethereum && window.ethereum.on) {
   window.ethereum.on("accountsChanged", showBnbBalance);
   window.ethereum.on("chainChanged", showBnbBalance);
-}
-// NOVA DEX - Temporary swap safety lock
-const swapSafetyLock = document.getElementById("nova-execute-swap");
-
-if (swapSafetyLock) {
-  swapSafetyLock.disabled = true;
-  swapSafetyLock.style.display = "none";
 }
