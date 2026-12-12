@@ -145,6 +145,13 @@ async function showBnbBalance() {
 }
 initEvmSwap();
 showBnbBalance();
+const connectButton = document.getElementById("connectEvmWallet");
+
+if (connectButton) {
+  connectButton.addEventListener("click", () => {
+    setTimeout(showBnbBalance, 1000);
+  });
+}
 if (window.ethereum && window.ethereum.on) {
   window.ethereum.on("accountsChanged", showBnbBalance);
   window.ethereum.on("chainChanged", showBnbBalance);
