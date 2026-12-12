@@ -1,3 +1,4 @@
+
 {
   "name": "nova-dex",
   "version": "1.0.0",
@@ -10,5 +11,12 @@
   },
   "devDependencies": {
     "vite": "latest"
+  },
+  "dependencies": {
+    "@pancakeswap/smart-router": "latest",
+    "@pancakeswap/sdk": "latest",
+    "@pancakeswap/v3-sdk": "latest",
+    "@pancakeswap/universal-router-sdk": "latest",
+    "viem": "2.37.13"
   }
 }
