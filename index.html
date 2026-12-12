@@ -180,11 +180,13 @@ async function connectEvm() {
       return;
     }
 
-    if (state.network === "ethereum") {
-      await switchOrAddNetwork("ethereum");
+    if (state.network === "ethereum" || state.network === "bsc") {
+  await switchOrAddNetwork(state.network);
+}
+      
     
       
-    }
+    
 
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
     if (!Array.isArray(accounts) || accounts.length === 0) {
