@@ -118,6 +118,34 @@ function initEvmSwap() {
     }
   });
 }
+async function showBnbBalance() {
+  const status = document.getElementById("evmWalletStatus");
 
+  if (!window.ethereum || !status) return;
+
+  try {
+    const accounts = await window.ethereum.request({
+      method: "eth_accounts"
+    });
+
+    if (!accounts.length) return;
+
+    const balance = await publicClient.getBalance({
+      address: accounts[0]
+    });
+
+    status.textContent =
+      status.textContent +
+      " | BNB Balance: " +
+      formatUnits(balance, 18) +
+      " BNB";
+  } catch (error) {
+    console.error("BNB balance error:", error);
+  }
+}
 initEvmSwap();
-
+showBnbBalance();
+if (window.ethereum && window.ethereum.on) {
+  window.ethereum.on("accountsChanged", showBnbBalance);
+  window.ethereum.on("chainChanged", showBnbBalance);
+}
