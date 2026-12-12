@@ -130,17 +130,25 @@ async function showBnbBalance() {
 
     if (!accounts.length) return;
 
-    const balance = await publicClient.getBalance({
-      address: accounts[0]
+    const balanceHex = await window.ethereum.request({
+      method: "eth_getBalance",
+      params: [accounts[0], "latest"]
     });
 
+    const balance = formatUnits(BigInt(balanceHex), 18);
+
     status.textContent =
-      status.textContent +
+      "Connected: " +
+      accounts[0].slice(0, 6) +
+      "..." +
+      accounts[0].slice(-4) +
       " | BNB Balance: " +
-      formatUnits(balance, 18) +
+      balance +
       " BNB";
+
   } catch (error) {
     console.error("BNB balance error:", error);
+    status.textContent = "BNB balance could not be loaded.";
   }
 }
 initEvmSwap();
