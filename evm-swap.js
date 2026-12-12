@@ -323,3 +323,10 @@ if (window.ethereum && window.ethereum.on) {
   window.ethereum.on("accountsChanged", showBnbBalance);
   window.ethereum.on("chainChanged", showBnbBalance);
 }
+// NOVA DEX - Temporary swap safety lock
+const swapSafetyLock = document.getElementById("nova-execute-swap");
+
+if (swapSafetyLock) {
+  swapSafetyLock.disabled = true;
+  swapSafetyLock.style.display = "none";
+}
