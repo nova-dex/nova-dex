@@ -216,8 +216,9 @@ async function connectEvm() {
       ? "0x1"
       : state.network === "bsc"
       ? "0x38"
+      : state.network === "bscTestnet"
+      ? "0x61"
       : null;
-
     if (expectedChain && state.evmChainId !== expectedChain) {
       els.evmStatus.textContent = "Please switch to the selected network.";
       return;
