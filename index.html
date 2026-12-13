@@ -143,6 +143,7 @@ function initJupiter() {
 
 function setNetwork(net) {
   state.network = net;
+  localStorage.setItem("novaSelectedNetwork", net);
   const isSolana = net === "solana";
 
   els.swapTitle.textContent = isSolana ? "Swap on Solana" : "Swap on " + net.toUpperCase();
