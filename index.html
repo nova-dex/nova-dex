@@ -201,10 +201,13 @@ async function connectEvm() {
 
     state.evmAddress = accounts[0];
 
-    if (state.network === "ethereum" || state.network === "bsc") {
-      await switchOrAddNetwork(state.network);
-    }
-
+   if (
+  state.network === "ethereum" ||
+  state.network === "bsc" ||
+  state.network === "bscTestnet"
+) {
+  await switchOrAddNetwork(state.network);
+}
     state.evmChainId = await window.ethereum.request({
       method: "eth_chainId"
     });
