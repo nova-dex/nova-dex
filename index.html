@@ -286,7 +286,7 @@ if (window.ethereum) {
 window.addEventListener("load", function () {
   const savedNetwork = localStorage.getItem("novaSelectedNetwork");
 
-  const network = ["solana", "ethereum", "bsc"].includes(savedNetwork)
+  const network = ["solana", "ethereum", "bsc", "bscTestnet"].includes(savedNetwork)
     ? savedNetwork
     : "solana";
 
