@@ -311,9 +311,10 @@ change", () => {
     }
   });
   if (networkSelect.value === "ethereum" ||
-      networkSelect.value === "bsc") {
-    renderEvmSwap(networkSelect.value);
-  }
+    networkSelect.value === "bsc" ||
+    networkSelect.value === "bscTestnet") {
+  renderEvmSwap(networkSelect.value);
+}
 }
 
 const connectButton = document.getElementById("connectEvmWallet");
