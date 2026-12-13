@@ -7,9 +7,9 @@ import {
   formatUnits,
   isAddress,
   getAddress
-} from "viem";
+} from "https://esm.sh/viem@2.21.54";
 
-import { bsc, mainnet } from "viem/chains";
+import { bsc, mainnet } from "https://esm.sh/viem@2.21.54/chains";
 
 // BNB / PancakeSwap V2
 const BNB_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
