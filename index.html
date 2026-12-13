@@ -177,36 +177,56 @@ els.networkSelect.addEventListener("change", function () {
   setNetwork(this.value);
 });
 
+
 async function connectEvm() {
   try {
     if (!window.ethereum) {
-      els.evmStatus.textContent = "Wallet not found. Please install MetaMask.";
+      els.evmStatus.textContent =
+        "Wallet not found. Please open NOVA DEX in your wallet browser.";
       return;
     }
 
-    if (state.network === "ethereum" || state.network === "bsc") {
-  await switchOrAddNetwork(state.network);
-}
-      
-    
-      
-    
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts"
+    });
 
-    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
     if (!Array.isArray(accounts) || accounts.length === 0) {
       els.evmStatus.textContent = "No wallet account available.";
       return;
     }
 
     state.evmAddress = accounts[0];
-    state.evmChainId = await window.ethereum.request({ method: "eth_chainId" });
-    els.evmStatus.textContent = "Connected: " + shortAddr(state.evmAddress) + " | Chain ID: " + state.evmChainId;
+
+    if (state.network === "ethereum" || state.network === "bsc") {
+      await switchOrAddNetwork(state.network);
+    }
+
+    state.evmChainId = await window.ethereum.request({
+      method: "eth_chainId"
+    });
+
+    const expectedChain = state.network === "ethereum"
+      ? "0x1"
+      : state.network === "bsc"
+      ? "0x38"
+      : null;
+
+    if (expectedChain && state.evmChainId !== expectedChain) {
+      els.evmStatus.textContent = "Please switch to the selected network.";
+      return;
+    }
+
+    els.evmStatus.textContent =
+      "Connected: " + shortAddr(state.evmAddress) +
+      " | Chain ID: " + state.evmChainId;
 
   } catch (error) {
     if (error && error.code === 4001) {
       els.evmStatus.textContent = "Connection rejected by user.";
     } else {
-      els.evmStatus.textContent = "Connection failed: " + (error && error.message ? error.message : "unknown error");
+      els.evmStatus.textContent =
+        "Connection failed: " +
+        (error && error.message ? error.message : "unknown error");
     }
   }
 }
