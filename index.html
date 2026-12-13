@@ -155,7 +155,7 @@ const solanaWalletEl = document.getElementById("solana-wallet");
     solanaWalletEl.style.display = isSolana ? "block" : "none";
   }
   if (isSolana) {
-    els.networkMessage.textContent = "Solana network selected. Swap powered by Jupiter.";
+    els.networkMessage.textContent = "Ethereum selected. Swap powered by Uniswap V2.";
 } else if (net === "ethereum") {
     els.networkMessage.textContent = "Ethereum selected. Please connect your wallet.";
     switchOrAddNetwork("ethereum");
