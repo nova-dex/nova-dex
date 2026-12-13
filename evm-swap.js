@@ -61,6 +61,41 @@ const networks = {
 
 let currentNetwork = null;
 
+async function getWalletContext(config) {
+  if (!window.ethereum) {
+    throw new Error("MetaMask or compatible wallet not found.");
+  }
+
+  const accounts = await window.ethereum.request({
+    method: "eth_requestAccounts"
+  });
+
+  if (!accounts || accounts.length === 0) {
+    throw new Error("Wallet connection required.");
+  }
+
+  const chainId = await window.ethereum.request({
+    method: "eth_chainId"
+  });
+
+  if (Number(chainId) !== config.chain.id) {
+    throw new Error("Please switch to " + config.name);
+  }
+
+  const account = getAddress(accounts[0]);
+
+  const walletClient = createWalletClient({
+    account,
+    chain: config.chain,
+    transport: custom(window.ethereum)
+  });
+
+  return {
+    walletClient,
+    account
+  };
+}
+
 function renderEvmSwap(networkName) {
   const root = document.getElementById("evm-swap-wrap");
   if (!root || !networks[networkName]) return;
