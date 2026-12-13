@@ -179,10 +179,17 @@ function renderEvmSwap(networkName) {
   });
 }
 
+
 function updateEvmBalance() {
   const status = document.getElementById("evmWalletStatus");
+  const button = document.getElementById("connectEvmWallet");
 
-  if (!window.ethereum || !status || !currentNetwork) return;
+  if (!status || !button || !currentNetwork) return;
+
+  if (!window.ethereum) {
+    button.textContent = "Connect Wallet";
+    return;
+  }
 
   const config = networks[currentNetwork];
 
@@ -190,7 +197,13 @@ function updateEvmBalance() {
     method: "eth_accounts"
   }).then(async accounts => {
 
-    if (!accounts.length) return;
+    if (!accounts || accounts.length === 0) {
+      button.textContent = "Connect Wallet";
+      status.textContent = "Wallet not connected";
+      return;
+    }
+
+    button.textContent = "Wallet Connected";
 
     const chainId = await window.ethereum.request({
       method: "eth_chainId"
@@ -201,8 +214,7 @@ function updateEvmBalance() {
       : "0x38";
 
     if (chainId !== expectedChain) {
-      status.textContent =
-        `Please switch to ${config.name}.`;
+      status.textContent = `Please switch to ${config.name}.`;
       return;
     }
 
