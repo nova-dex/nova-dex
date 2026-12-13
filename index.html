@@ -163,6 +163,9 @@ const solanaWalletEl = document.getElementById("solana-wallet");
 } else if (net === "bsc") {
     els.networkMessage.textContent = "BNB Smart Chain selected. Swap powered by PancakeSwap V2.";
     switchOrAddNetwork("bsc");
+} else if (net === "bscTestnet") {
+    els.networkMessage.textContent = "BNB Smart Chain Testnet selected. Test mode.";
+    switchOrAddNetwork("bscTestnet");
 }
 }
       
