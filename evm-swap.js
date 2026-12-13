@@ -171,10 +171,12 @@ function renderEvmSwap(networkName) {
       });
 const minAmountOut =
   amounts[1] * BigInt(10000 - slippageBps) / 10000n;
-      result.textContent =
-        "Estimated output: " +
-        formatUnits(amounts[1], decimals) +
-        " tokens";
+     result.textContent =
+  "Estimated output: " +
+  formatUnits(amounts[1], decimals) +
+  " tokens | Minimum received (0.50% slippage): " +
+  formatUnits(minAmountOut, decimals) +
+  " tokens"; 
 
     } catch (error) {
       console.error("NOVA quote error:", error);
