@@ -264,6 +264,7 @@ window.addEventListener("load", function () {
 
   els.networkSelect.value = network;
   setNetwork(network);
+  els.networkSelect.dispatchEvent(new Event("change"));
   initJupiter();
 });
 
