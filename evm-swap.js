@@ -116,6 +116,7 @@ function renderEvmSwap(networkName) {
   `;
 
   const amountInput = document.getElementById("nova-evm-amount");
+  const slippageBps = 50; // 0.50% slippage protection
   const tokenInput = document.getElementById("nova-evm-token");
   const quoteButton = document.getElementById("nova-evm-quote");
   const result = document.getElementById("nova-evm-result");
