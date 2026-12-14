@@ -301,8 +301,7 @@ function updateEvmBalance() {
 const networkSelect = document.getElementById("networkSelect");
 
 if (networkSelect) {
-  networkSelect.addEventListener("
-change", () => {
+ networkSelect.addEventListener("change", () => {
     if (networkSelect.value === "ethereum" ||
         networkSelect.value === "bsc" ||
         networkSelect.value === "bscTestnet") {
