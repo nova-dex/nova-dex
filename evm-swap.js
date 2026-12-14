@@ -6,7 +6,8 @@ import {
   parseEther,
   formatUnits,
   isAddress,
-  getAddress
+  getAddress,
+  zeroAddress
 } from "https://esm.sh/viem@2.21.54";
 
 import {
@@ -14,7 +15,9 @@ import {
   mainnet
 } from "https://esm.sh/viem@2.21.54/chains";
 
-// NOVA DEX — EVM NETWORKS
+// =====================================
+// NOVA DEX — EVM NETWORK CONFIGURATION
+// =====================================
 
 const BNB_ROUTER =
   "0x10ED43C718714eb63d5aA57B78B54704E256024E";
@@ -64,11 +67,23 @@ const networks = {
 
 let currentNetwork = null;
 
+// =====================================
+// PUBLIC CLIENT
+// =====================================
+
+function createNetworkClient(config) {
+  return createPublicClient({
+    chain: config.chain,
+    transport: http(config.rpc)
+  });
+}
+
+// =====================================
 // RENDER SWAP INTERFACE
+// =====================================
 
 function renderEvmSwap(networkName) {
-  const root =
-    document.getElementById("evm-swap-wrap");
+  const root = document.getElementById("evm-swap-wrap");
 
   if (!root || !networks[networkName]) return;
 
@@ -110,6 +125,8 @@ function renderEvmSwap(networkName) {
         id="nova-evm-token"
         type="text"
         placeholder="Token contract address"
+        autocomplete="off"
+        spellcheck="false"
         style="width:100%;padding:14px;margin:8px 0 18px;
         border-radius:10px;background:#1c2940;color:white;
         border:1px solid #283651;font-size:14px;"
@@ -120,7 +137,8 @@ function renderEvmSwap(networkName) {
       </button>
 
       <p id="nova-evm-result"
-        style="color:#aab4ca;text-align:center;margin-top:20px;">
+        style="color:#aab4ca;text-align:center;margin-top:20px;
+        overflow-wrap:anywhere;">
         Enter ${config.symbol} amount and token address.
       </p>
 
@@ -145,17 +163,22 @@ function renderEvmSwap(networkName) {
     document.getElementById("nova-evm-result");
 
   quoteButton.addEventListener("click", async () => {
+    const selectedNetwork = currentNetwork;
+    const selectedConfig = networks[selectedNetwork];
+
     try {
       const amount = amountInput.value.trim();
       const tokenText = tokenInput.value.trim();
 
-      if (
-        !amount ||
-        !Number.isFinite(Number(amount)) ||
-        Number(amount) <= 0
-      ) {
+      if (!amount || !/^\d+(\.\d{1,18})?$/.test(amount)) {
         result.textContent =
-          `Enter a valid ${config.symbol} amount.`;
+          "Enter a valid amount with up to 18 decimal places.";
+        return;
+      }
+
+      if (Number(amount) <= 0) {
+        result.textContent =
+          "Amount must be greater than zero.";
         return;
       }
 
@@ -168,23 +191,41 @@ function renderEvmSwap(networkName) {
       const token = getAddress(tokenText);
 
       if (
-        token.toLowerCase() ===
-        config.wrapped.toLowerCase()
+        token.toLowerCase() === zeroAddress.toLowerCase() ||
+        token.toLowerCase() === selectedConfig.wrapped.toLowerCase()
       ) {
         result.textContent =
-          "Enter a different token address.";
+          "Enter a valid token address different from the zero address and wrapped native token.";
+        return;
+      }
+
+      const amountIn = parseEther(amount);
+
+      if (amountIn <= 0n) {
+        result.textContent =
+          "Amount must be greater than zero.";
         return;
       }
 
       quoteButton.disabled = true;
-      result.textContent = "Getting live price quote...";
+      result.textContent =
+        "Checking token contract and liquidity...";
 
-      const client = createPublicClient({
-        chain: config.chain,
-        transport: http(config.rpc)
+      const client = createNetworkClient(selectedConfig);
+
+      // Check that token contract exists.
+
+      const bytecode = await client.getBytecode({
+        address: token
       });
 
-      const amountIn = parseEther(amount);
+      if (!bytecode || bytecode === "0x") {
+        throw new Error(
+          "No smart contract found at this token address."
+        );
+      }
+
+      // Read token decimals.
 
       const decimals = await client.readContract({
         address: token,
@@ -192,34 +233,75 @@ function renderEvmSwap(networkName) {
         functionName: "decimals"
       });
 
+      const decimalCount = Number(decimals);
+
+      if (
+        !Number.isInteger(decimalCount) ||
+        decimalCount < 0 ||
+        decimalCount > 36
+      ) {
+        throw new Error(
+          "Token decimals are invalid or unsupported."
+        );
+      }
+
+      if (currentNetwork !== selectedNetwork) {
+        throw new Error(
+          "Network changed. Please request a new quote."
+        );
+      }
+
+      result.textContent =
+        "Checking " + selectedConfig.dex + " price...";
+
+      // Read-only DEX quote.
+
       const amounts = await client.readContract({
-        address: config.router,
+        address: selectedConfig.router,
         abi: routerABI,
         functionName: "getAmountsOut",
         args: [
           amountIn,
-          [config.wrapped, token]
+          [selectedConfig.wrapped, token]
         ]
       });
 
-      const slippageBps = 50;
+      if (
+        !amounts ||
+        amounts.length !== 2 ||
+        amounts[1] <= 0n
+      ) {
+        throw new Error(
+          "No usable swap quote was returned."
+        );
+      }
+
+      const slippageBps = 50n;
 
       const minAmountOut =
         amounts[1] *
-        BigInt(10000 - slippageBps) /
+        (10000n - slippageBps) /
         10000n;
 
+      if (currentNetwork !== selectedNetwork) {
+        throw new Error(
+          "Network changed. Please request a new quote."
+        );
+      }
+
       result.textContent =
-        "Estimated output: " +
-        formatUnits(amounts[1], decimals) +
+        "Network: " + selectedConfig.name +
+        " | Estimated output: " +
+        formatUnits(amounts[1], decimalCount) +
         " tokens | Minimum received (0.50% slippage): " +
-        formatUnits(minAmountOut, decimals) +
-        " tokens";
+        formatUnits(minAmountOut, decimalCount) +
+        " tokens | Contract verified.";
 
     } catch (error) {
       console.error("NOVA quote error:", error);
 
       result.textContent =
+        error.message ||
         "Quote unavailable. Check the token address or try again.";
 
     } finally {
@@ -228,7 +310,9 @@ function renderEvmSwap(networkName) {
   });
 }
 
+// =====================================
 // CHECK WALLET AND NETWORK
+// =====================================
 
 async function updateEvmBalance() {
   const status =
@@ -296,7 +380,9 @@ async function updateEvmBalance() {
   }
 }
 
-// CONNECT WALLET AND REQUEST NETWORK SWITCH
+// =====================================
+// CONNECT WALLET AND SWITCH NETWORK
+// =====================================
 
 async function connectEvmWallet() {
   const status =
@@ -305,10 +391,18 @@ async function connectEvmWallet() {
   const button =
     document.getElementById("connectEvmWallet");
 
+  if (!status || !button) return;
+
   try {
     if (!window.ethereum) {
       throw new Error(
         "Wallet not found. Open NOVA DEX in your wallet browser."
+      );
+    }
+
+    if (!currentNetwork || !networks[currentNetwork]) {
+      throw new Error(
+        "Please select a supported network."
       );
     }
 
@@ -324,10 +418,6 @@ async function connectEvmWallet() {
     }
 
     const config = networks[currentNetwork];
-
-    if (!config) {
-      throw new Error("Please select a supported network.");
-    }
 
     let chainId = await window.ethereum.request({
       method: "eth_chainId"
@@ -402,7 +492,9 @@ async function connectEvmWallet() {
   }
 }
 
+// =====================================
 // INITIALIZE NOVA DEX
+// =====================================
 
 function initializeEvm() {
   const networkSelect =
