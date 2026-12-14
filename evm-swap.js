@@ -76,15 +76,7 @@ const networks = {
     rpc: "https://bsc-dataseed.binance.org",
     dex: "PancakeSwap V2"
   },
-  bscTestnet: {
-    name: "BNB Smart Chain Testnet",
-    symbol: "tBNB",
-    router: "0x9Ac64Cc6e4415144C455BD8E4837Fea55603e5c3",
-    wrapped: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
-    chain: bscTestnet,
-    rpc: "https://bsc-testnet-rpc.publicnode.com",
-    dex: "PancakeSwap V2 Testnet"
-  }
+
 };
 let currentNetwork = null;
 
