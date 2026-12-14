@@ -316,13 +316,37 @@ if (networkSelect) {
 }
 }
 
+
 const connectButton = document.getElementById("connectEvmWallet");
 
 if (connectButton) {
-  connectButton.addEventListener("click", () => {
-    setTimeout(updateEvmBalance, 1000);
+  connectButton.addEventListener("click", async () => {
+    const status = document.getElementById("evmWalletStatus");
+
+    try {
+      if (!window.ethereum) {
+        throw new Error("MetaMask not found.");
+      }
+
+      await window.ethereum.request({
+        method: "eth_requestAccounts"
+      });
+
+      await updateEvmBalance();
+
+    } catch (error) {
+      console.error("Wallet connection error:", error);
+
+      if (status) {
+        status.textContent =
+          error.code === 4001
+            ? "Wallet connection rejected."
+            : "Wallet connection failed. Try again.";
+      }
+    }
   });
 }
+
 
 if (window.ethereum && window.ethereum.on) {
   window.ethereum.on("accountsChanged", updateEvmBalance);
