@@ -12,6 +12,7 @@ import {
 
 import {
   bsc,
+  bscTestnet,
   mainnet
 } from "https://esm.sh/viem@2.21.54/chains";
 
@@ -49,7 +50,8 @@ const networks = {
     rpc: "https://ethereum-rpc.publicnode.com",
     dex: "Uniswap V2",
     chainId: "0x1",
-    explorer: "https://etherscan.io"
+    explorer: "https://etherscan.io",
+    quoteEnabled: true
   },
 
   bsc: {
@@ -61,7 +63,21 @@ const networks = {
     rpc: "https://bsc-dataseed.binance.org",
     dex: "PancakeSwap V2",
     chainId: "0x38",
-    explorer: "https://bscscan.com"
+    explorer: "https://bscscan.com",
+    quoteEnabled: true
+  },
+
+  bscTestnet: {
+    name: "BNB Smart Chain Testnet",
+    symbol: "tBNB",
+    router: null,
+    wrapped: null,
+    chain: bscTestnet,
+    rpc: "https://bsc-testnet-rpc.publicnode.com",
+    dex: "Testnet — Wallet Connection Only",
+    chainId: "0x61",
+    explorer: "https://testnet.bscscan.com",
+    quoteEnabled: false
   }
 };
 
@@ -90,6 +106,83 @@ function renderEvmSwap(networkName) {
   currentNetwork = networkName;
 
   const config = networks[networkName];
+
+  // TESTNET: WALLET CONNECTION ONLY
+
+  if (!config.quoteEnabled) {
+    root.innerHTML = `
+      <div style="text-align:left;">
+
+        <h3 style="color:#8585ff;text-align:center;">
+          NOVA DEX — ${config.name}
+        </h3>
+
+        <p style="color:#aab4ca;text-align:center;">
+          Test Network — Wallet Connection
+        </p>
+
+        <div style="
+          background:#18263c;
+          border:1px solid #344765;
+          border-radius:12px;
+          padding:16px;
+          margin-top:18px;
+          text-align:center;
+        ">
+          <h3 style="color:#f0c674;">
+            TEST MODE
+          </h3>
+
+          <p style="color:#d0d8e8;font-size:14px;">
+            This is a test network. No real funds are used.
+          </p>
+
+          <p style="color:#aab4ca;font-size:13px;">
+            Network: BNB Smart Chain Testnet
+          </p>
+
+          <p style="color:#aab4ca;font-size:13px;">
+            Chain ID: 97
+          </p>
+
+          <p style="color:#aab4ca;font-size:13px;">
+            Native token: tBNB
+          </p>
+
+          <p style="color:#aab4ca;font-size:13px;">
+            Wallet connection and test balance checks are enabled.
+          </p>
+        </div>
+
+        <p style="
+          color:#8290a8;
+          font-size:12px;
+          text-align:center;
+          margin-top:18px;
+        ">
+          TESTNET MODE: Price quotes and swap transactions
+          are disabled until the testnet DEX router and
+          liquidity are verified.
+        </p>
+
+        <p style="text-align:center;">
+          <a
+            href="${config.explorer}"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color:#8585ff;"
+          >
+            Open Testnet Explorer
+          </a>
+        </p>
+
+      </div>
+    `;
+
+    return;
+  }
+
+  // MAINNET INTERFACE
 
   root.innerHTML = `
     <div style="text-align:left;">
@@ -208,12 +301,13 @@ function renderEvmSwap(networkName) {
       }
 
       quoteButton.disabled = true;
+
       result.textContent =
         "Checking token contract and liquidity...";
 
       const client = createNetworkClient(selectedConfig);
 
-      // Check that token contract exists.
+      // CHECK TOKEN CONTRACT CODE
 
       const bytecode = await client.getBytecode({
         address: token
@@ -225,7 +319,7 @@ function renderEvmSwap(networkName) {
         );
       }
 
-      // Read token decimals.
+      // READ TOKEN DECIMALS
 
       const decimals = await client.readContract({
         address: token,
@@ -254,7 +348,7 @@ function renderEvmSwap(networkName) {
       result.textContent =
         "Checking " + selectedConfig.dex + " price...";
 
-      // Read-only DEX quote.
+      // READ-ONLY DEX QUOTE
 
       const amounts = await client.readContract({
         address: selectedConfig.router,
@@ -295,7 +389,7 @@ function renderEvmSwap(networkName) {
         formatUnits(amounts[1], decimalCount) +
         " tokens | Minimum received (0.50% slippage): " +
         formatUnits(minAmountOut, decimalCount) +
-        " tokens | Contract verified.";
+        " tokens | Contract code found.";
 
     } catch (error) {
       console.error("NOVA quote error:", error);
