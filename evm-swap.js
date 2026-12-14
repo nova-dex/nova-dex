@@ -11,7 +11,26 @@ import {
   getAddress
 } from "https://esm.sh/viem@2.21.54";
 
-import { bsc, mainnet, bscTestnet } from "https://esm.sh/viem@2.21.54/chains";
+const networks = {
+  ethereum: {
+    name: "Ethereum",
+    symbol: "ETH",
+    router: ETH_ROUTER,
+    wrapped: WETH,
+    chain: mainnet,
+    rpc: "https://ethereum-rpc.publicnode.com",
+    dex: "Uniswap V2"
+  },
+  bsc: {
+    name: "BNB Smart Chain",
+    symbol: "BNB",
+    router: BNB_ROUTER,
+    wrapped: WBNB,
+    chain: bsc,
+    rpc: "https://bsc-dataseed.binance.org",
+    dex: "PancakeSwap V2"
+  }
+};
 
 // BNB / PancakeSwap V2
 const BNB_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
