@@ -1,7 +1,6 @@
 
 import {
   createPublicClient,
-    createWalletClient,
   custom,
   http,
   parseAbi,
@@ -10,33 +9,34 @@ import {
   isAddress,
   getAddress
 } from "https://esm.sh/viem@2.21.54";
-import { bsc, mainnet } from "https://esm.sh/viem@2.21.54/chains";
 
-// BNB / PancakeSwap V2
-const BNB_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
-const WBNB = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
+import {
+  bsc,
+  mainnet
+} from "https://esm.sh/viem@2.21.54/chains";
 
-// Ethereum / Uniswap V2
-const ETH_ROUTER = "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D";
-const WETH = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
+// NOVA DEX — Mainnet only
 
+const BNB_ROUTER =
+  "0x10ED43C718714eb63d5aA57B78B54704E256024E";
 
+const WBNB =
+  "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
+
+const ETH_ROUTER =
+  "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D";
+
+const WETH =
+  "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
 
 const routerABI = parseAbi([
-  "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)",
-  "function swapExactETHForTokensSupportingFeeOnTransferTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable",
-  "function swapExactTokensForETHSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) ",
-  "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline)"
+  "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)"
 ]);
-
-
 
 const tokenABI = parseAbi([
-  "function decimals() view returns (uint8)",
-  "function balanceOf(address owner) view returns (uint256)",
-  "function allowance(address owner, address spender) view returns (uint256)",
-  "function approve(address spender, uint256 amount) returns (bool)"
+  "function decimals() view returns (uint8)"
 ]);
+
 const networks = {
   ethereum: {
     name: "Ethereum",
@@ -45,58 +45,27 @@ const networks = {
     wrapped: WETH,
     chain: mainnet,
     rpc: "https://ethereum-rpc.publicnode.com",
-    dex: "Uniswap V2"
+    dex: "Uniswap V2",
+    chainId: "0x1"
   },
-   bsc: {
+
+  bsc: {
     name: "BNB Smart Chain",
     symbol: "BNB",
     router: BNB_ROUTER,
     wrapped: WBNB,
     chain: bsc,
     rpc: "https://bsc-dataseed.binance.org",
-    dex: "PancakeSwap V2"
-  },
-
+    dex: "PancakeSwap V2",
+    chainId: "0x38"
+  }
 };
+
 let currentNetwork = null;
-
-async function getWalletContext(config) {
-  if (!window.ethereum) {
-    throw new Error("MetaMask or compatible wallet not found.");
-  }
-
-  const accounts = await window.ethereum.request({
-    method: "eth_requestAccounts"
-  });
-
-  if (!accounts || accounts.length === 0) {
-    throw new Error("Wallet connection required.");
-  }
-
-  const chainId = await window.ethereum.request({
-    method: "eth_chainId"
-  });
-
-  if (Number(chainId) !== config.chain.id) {
-    throw new Error("Please switch to " + config.name);
-  }
-
-  const account = getAddress(accounts[0]);
-
-  const walletClient = createWalletClient({
-    account,
-    chain: config.chain,
-    transport: custom(window.ethereum)
-  });
-
-  return {
-    walletClient,
-    account
-  };
-}
 
 function renderEvmSwap(networkName) {
   const root = document.getElementById("evm-swap-wrap");
+
   if (!root || !networks[networkName]) return;
 
   currentNetwork = networkName;
@@ -118,25 +87,29 @@ function renderEvmSwap(networkName) {
         ${config.symbol} Amount
       </label>
 
-      <input id="nova-evm-amount"
+      <input
+        id="nova-evm-amount"
         type="number"
         min="0"
         step="any"
         placeholder="0.01"
         style="width:100%;padding:14px;margin:8px 0 18px;
         border-radius:10px;background:#1c2940;color:white;
-        border:1px solid #283651;font-size:16px;">
+        border:1px solid #283651;font-size:16px;"
+      >
 
       <label style="color:#aab4ca;">
         ${config.name} Token Contract
       </label>
 
-      <input id="nova-evm-token"
+      <input
+        id="nova-evm-token"
         type="text"
         placeholder="Token contract address"
         style="width:100%;padding:14px;margin:8px 0 18px;
         border-radius:10px;background:#1c2940;color:white;
-        border:1px solid #283651;font-size:14px;">
+        border:1px solid #283651;font-size:14px;"
+      >
 
       <button id="nova-evm-quote" type="button">
         Get Price Quote
@@ -155,11 +128,17 @@ function renderEvmSwap(networkName) {
     </div>
   `;
 
-  const amountInput = document.getElementById("nova-evm-amount");
-  const slippageBps = 50; // 0.50% slippage protection
-  const tokenInput = document.getElementById("nova-evm-token");
-  const quoteButton = document.getElementById("nova-evm-quote");
-  const result = document.getElementById("nova-evm-result");
+  const amountInput =
+    document.getElementById("nova-evm-amount");
+
+  const tokenInput =
+    document.getElementById("nova-evm-token");
+
+  const quoteButton =
+    document.getElementById("nova-evm-quote");
+
+  const result =
+    document.getElementById("nova-evm-result");
 
   quoteButton.addEventListener("click", async () => {
     try {
@@ -171,19 +150,25 @@ function renderEvmSwap(networkName) {
         !Number.isFinite(Number(amount)) ||
         Number(amount) <= 0
       ) {
-        result.textContent = `Enter a valid ${config.symbol} amount.`;
+        result.textContent =
+          `Enter a valid ${config.symbol} amount.`;
         return;
       }
 
       if (!isAddress(tokenText, { strict: false })) {
-        result.textContent = "Invalid token contract address.";
+        result.textContent =
+          "Invalid token contract address.";
         return;
       }
 
       const token = getAddress(tokenText);
 
-      if (token.toLowerCase() === config.wrapped.toLowerCase()) {
-        result.textContent = "Enter a different token address.";
+      if (
+        token.toLowerCase() ===
+        config.wrapped.toLowerCase()
+      ) {
+        result.textContent =
+          "Enter a different token address.";
         return;
       }
 
@@ -207,44 +192,58 @@ function renderEvmSwap(networkName) {
         address: config.router,
         abi: routerABI,
         functionName: "getAmountsOut",
-        args: [amountIn, [config.wrapped, token]]
+        args: [
+          amountIn,
+          [config.wrapped, token]
+        ]
       });
-const minAmountOut =
-  amounts[1] * BigInt(10000 - slippageBps) / 10000n;
-     result.textContent =
-  "Estimated output: " +
-  formatUnits(amounts[1], decimals) +
-  " tokens | Minimum received (0.50% slippage): " +
-  formatUnits(minAmountOut, decimals) +
-  " tokens"; 
+
+      const slippageBps = 50;
+
+      const minAmountOut =
+        amounts[1] * BigInt(10000 - slippageBps) / 10000n;
+
+      result.textContent =
+        "Estimated output: " +
+        formatUnits(amounts[1], decimals) +
+        " tokens | Minimum received (0.50% slippage): " +
+        formatUnits(minAmountOut, decimals) +
+        " tokens";
 
     } catch (error) {
       console.error("NOVA quote error:", error);
+
       result.textContent =
         "Quote unavailable. Check the token address or try again.";
+
     } finally {
       quoteButton.disabled = false;
     }
   });
 }
 
+async function updateEvmBalance() {
+  const status =
+    document.getElementById("evmWalletStatus");
 
-function updateEvmBalance() {
-  const status = document.getElementById("evmWalletStatus");
-  const button = document.getElementById("connectEvmWallet");
+  const button =
+    document.getElementById("connectEvmWallet");
 
   if (!status || !button || !currentNetwork) return;
 
   if (!window.ethereum) {
     button.textContent = "Connect Wallet";
+    status.textContent =
+      "Open NOVA DEX in MetaMask or Trust Wallet browser.";
     return;
   }
 
   const config = networks[currentNetwork];
 
-  window.ethereum.request({
-    method: "eth_accounts"
-  }).then(async accounts => {
+  try {
+    const accounts = await window.ethereum.request({
+      method: "eth_accounts"
+    });
 
     if (!accounts || accounts.length === 0) {
       button.textContent = "Connect Wallet";
@@ -252,18 +251,15 @@ function updateEvmBalance() {
       return;
     }
 
-    button.textContent = "Wallet Connected";
-
     const chainId = await window.ethereum.request({
       method: "eth_chainId"
     });
 
-    const expectedChain = currentNetwork === "ethereum"
-      ? "0x1"
-      : "0x38";
+    button.textContent = "Wallet Connected";
 
-    if (chainId !== expectedChain) {
-      status.textContent = `Please switch to ${config.name}.`;
+    if (chainId.toLowerCase() !== config.chainId) {
+      status.textContent =
+        `Please switch to ${config.name}.`;
       return;
     }
 
@@ -284,62 +280,84 @@ function updateEvmBalance() {
       " " +
       config.symbol;
 
-  }).catch(error => {
-    console.error("Wallet balance error:", error);
-  });
+  } catch (error) {
+    console.error("NOVA wallet status error:", error);
+    status.textContent = "Unable to read wallet status.";
+  }
 }
 
-const networkSelect = document.getElementById("networkSelect");
+async function connectEvmWallet() {
+  const status =
+    document.getElementById("evmWalletStatus");
 
-if (networkSelect) {
- networkSelect.addEventListener("change", () => {
-    if (networkSelect.value === "ethereum" ||
-        networkSelect.value === "bsc" ||
-        networkSelect.value === "bscTestnet") {
+  const button =
+    document.getElementById("connectEvmWallet");
+
+  try {
+    if (!window.ethereum) {
+      throw new Error(
+        "Wallet not found. Open NOVA DEX in your wallet browser."
+      );
+    }
+
+    button.disabled = true;
+    status.textContent = "Waiting for wallet approval...";
+
+    await window.ethereum.request({
+      method: "eth_requestAccounts"
+    });
+
+    await updateEvmBalance();
+
+  } catch (error) {
+    console.error("NOVA wallet connection error:", error);
+
+    status.textContent =
+      error.code === 4001
+        ? "Wallet connection rejected."
+        : error.message || "Wallet connection failed.";
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function initializeEvm() {
+  const networkSelect =
+    document.getElementById("networkSelect");
+
+  const connectButton =
+    document.getElementById("connectEvmWallet");
+
+  if (!networkSelect || !connectButton) return;
+
+  networkSelect.addEventListener("change", () => {
+    if (networks[networkSelect.value]) {
       renderEvmSwap(networkSelect.value);
       updateEvmBalance();
     }
   });
-  if (networkSelect.value === "ethereum" ||
-    networkSelect.value === "bsc" ||
-    networkSelect.value === "bscTestnet") {
-  renderEvmSwap(networkSelect.value);
-}
-}
 
+  connectButton.addEventListener(
+    "click",
+    connectEvmWallet
+  );
 
-const connectButton = document.getElementById("connectEvmWallet");
+  // Initialize saved network on first page load
+  if (networks[networkSelect.value]) {
+    renderEvmSwap(networkSelect.value);
+    updateEvmBalance();
+  }
 
-if (connectButton) {
-  connectButton.addEventListener("click", async () => {
-    const status = document.getElementById("evmWalletStatus");
+  if (window.ethereum && window.ethereum.on) {
+    window.ethereum.on("accountsChanged", () => {
+      updateEvmBalance();
+    });
 
-    try {
-      if (!window.ethereum) {
-        throw new Error("MetaMask not found.");
-      }
-
-      await window.ethereum.request({
-        method: "eth_requestAccounts"
-      });
-
-      await updateEvmBalance();
-
-    } catch (error) {
-      console.error("Wallet connection error:", error);
-
-      if (status) {
-        status.textContent =
-          error.code === 4001
-            ? "Wallet connection rejected."
-            : "Wallet connection failed. Try again.";
-      }
-    }
-  });
+    window.ethereum.on("chainChanged", () => {
+      updateEvmBalance();
+    });
+  }
 }
 
-
-if (window.ethereum && window.ethereum.on) {
-  window.ethereum.on("accountsChanged", updateEvmBalance);
-  window.ethereum.on("chainChanged", updateEvmBalance);
-}
+window.addEventListener("load", initializeEvm);
