@@ -17,7 +17,7 @@ import {
 } from "https://esm.sh/viem@2.21.54/chains";
 
 // =====================================
-// NOVA DEX — EVM NETWORK CONFIGURATION
+// NOVA DEX — NETWORK CONFIGURATION
 // =====================================
 
 const BNB_ROUTER =
@@ -82,6 +82,67 @@ const networks = {
 };
 
 let currentNetwork = null;
+let activeProvider = null;
+
+const registeredProviders = new WeakSet();
+
+// =====================================
+// WALLET PROVIDER DETECTION
+// =====================================
+
+function isValidProvider(provider) {
+  return !!(
+    provider &&
+    typeof provider.request === "function"
+  );
+}
+
+function getEvmProvider() {
+
+  // 1. Trust Wallet official in-app provider
+
+  const trustProvider =
+    window.trustwallet?.ethereum;
+
+  if (isValidProvider(trustProvider)) {
+    return trustProvider;
+  }
+
+  // 2. Multiple injected wallet providers
+
+  const ethereum = window.ethereum;
+
+  if (ethereum?.providers &&
+      Array.isArray(ethereum.providers)) {
+
+    const trustWalletProvider =
+      ethereum.providers.find(provider =>
+        provider?.isTrust === true ||
+        provider?.isTrustWallet === true
+      );
+
+    if (isValidProvider(trustWalletProvider)) {
+      return trustWalletProvider;
+    }
+
+    const metaMaskProvider =
+      ethereum.providers.find(provider =>
+        provider?.isMetaMask === true
+      );
+
+    if (isValidProvider(metaMaskProvider)) {
+      return metaMaskProvider;
+    }
+  }
+
+  // 3. Single injected provider
+
+  if (isValidProvider(ethereum)) {
+    return ethereum;
+  }
+
+  return null;
+}
 
 // =====================================
 // PUBLIC CLIENT
@@ -95,11 +156,54 @@ function createNetworkClient(config) {
 }
 
 // =====================================
+// WALLET EVENT LISTENERS
+// =====================================
+
+function registerWalletEvents(provider) {
+
+  if (!provider || registeredProviders.has(provider)) {
+    return;
+  }
+
+  registeredProviders.add(provider);
+
+  if (typeof provider.on !== "function") {
+    return;
+  }
+
+  provider.on("accountsChanged", () => {
+    updateEvmBalance();
+  });
+
+  provider.on("chainChanged", () => {
+    updateEvmBalance();
+  });
+
+  provider.on("disconnect", () => {
+    const status =
+      document.getElementById("evmWalletStatus");
+
+    const button =
+      document.getElementById("connectEvmWallet");
+
+    if (status) {
+      status.textContent = "Wallet disconnected.";
+    }
+
+    if (button) {
+      button.textContent = "Connect Wallet";
+    }
+  });
+}
+
+// =====================================
 // RENDER SWAP INTERFACE
 // =====================================
 
 function renderEvmSwap(networkName) {
-  const root = document.getElementById("evm-swap-wrap");
+
+  const root =
+    document.getElementById("evm-swap-wrap");
 
   if (!root || !networks[networkName]) return;
 
@@ -107,9 +211,10 @@ function renderEvmSwap(networkName) {
 
   const config = networks[networkName];
 
-  // TESTNET: WALLET CONNECTION ONLY
+  // TESTNET MODE
 
   if (!config.quoteEnabled) {
+
     root.innerHTML = `
       <div style="text-align:left;">
 
@@ -129,6 +234,7 @@ function renderEvmSwap(networkName) {
           margin-top:18px;
           text-align:center;
         ">
+
           <h3 style="color:#f0c674;">
             TEST MODE
           </h3>
@@ -152,6 +258,7 @@ function renderEvmSwap(networkName) {
           <p style="color:#aab4ca;font-size:13px;">
             Wallet connection and test balance checks are enabled.
           </p>
+
         </div>
 
         <p style="
@@ -256,10 +363,12 @@ function renderEvmSwap(networkName) {
     document.getElementById("nova-evm-result");
 
   quoteButton.addEventListener("click", async () => {
+
     const selectedNetwork = currentNetwork;
     const selectedConfig = networks[selectedNetwork];
 
     try {
+
       const amount = amountInput.value.trim();
       const tokenText = tokenInput.value.trim();
 
@@ -305,9 +414,8 @@ function renderEvmSwap(networkName) {
       result.textContent =
         "Checking token contract and liquidity...";
 
-      const client = createNetworkClient(selectedConfig);
-
-      // CHECK TOKEN CONTRACT CODE
+      const client =
+        createNetworkClient(selectedConfig);
 
       const bytecode = await client.getBytecode({
         address: token
@@ -318,8 +426,6 @@ function renderEvmSwap(networkName) {
           "No smart contract found at this token address."
         );
       }
-
-      // READ TOKEN DECIMALS
 
       const decimals = await client.readContract({
         address: token,
@@ -347,8 +453,6 @@ function renderEvmSwap(networkName) {
 
       result.textContent =
         "Checking " + selectedConfig.dex + " price...";
-
-      // READ-ONLY DEX QUOTE
 
       const amounts = await client.readContract({
         address: selectedConfig.router,
@@ -392,6 +496,7 @@ function renderEvmSwap(networkName) {
         " tokens | Contract code found.";
 
     } catch (error) {
+
       console.error("NOVA quote error:", error);
 
       result.textContent =
@@ -409,6 +514,7 @@ function renderEvmSwap(networkName) {
 // =====================================
 
 async function updateEvmBalance() {
+
   const status =
     document.getElementById("evmWalletStatus");
 
@@ -417,39 +523,56 @@ async function updateEvmBalance() {
 
   if (!status || !button || !currentNetwork) return;
 
-  if (!window.ethereum) {
+  const provider = getEvmProvider();
+
+  if (!provider) {
+    activeProvider = null;
+
     button.textContent = "Connect Wallet";
+
     status.textContent =
-      "Open NOVA DEX in MetaMask or Trust Wallet browser.";
+      "Wallet provider not detected. Open NOVA DEX directly in your wallet browser.";
+
     return;
   }
+
+  activeProvider = provider;
+
+  registerWalletEvents(provider);
 
   const config = networks[currentNetwork];
 
   try {
-    const accounts = await window.ethereum.request({
+
+    const accounts = await provider.request({
       method: "eth_accounts"
     });
 
     if (!accounts || accounts.length === 0) {
+
       button.textContent = "Connect Wallet";
-      status.textContent = "Wallet not connected";
+
+      status.textContent =
+        "Wallet detected. Please connect your wallet.";
+
       return;
     }
 
-    const chainId = await window.ethereum.request({
+    const chainId = await provider.request({
       method: "eth_chainId"
     });
 
     button.textContent = "Wallet Connected";
 
     if (chainId.toLowerCase() !== config.chainId) {
+
       status.textContent =
         `Please switch to ${config.name}.`;
+
       return;
     }
 
-    const balanceHex = await window.ethereum.request({
+    const balanceHex = await provider.request({
       method: "eth_getBalance",
       params: [accounts[0], "latest"]
     });
@@ -469,8 +592,11 @@ async function updateEvmBalance() {
       config.symbol;
 
   } catch (error) {
+
     console.error("NOVA wallet status error:", error);
-    status.textContent = "Unable to read wallet status.";
+
+    status.textContent =
+      error.message || "Unable to read wallet status.";
   }
 }
 
@@ -479,6 +605,7 @@ async function updateEvmBalance() {
 // =====================================
 
 async function connectEvmWallet() {
+
   const status =
     document.getElementById("evmWalletStatus");
 
@@ -488,11 +615,18 @@ async function connectEvmWallet() {
   if (!status || !button) return;
 
   try {
-    if (!window.ethereum) {
+
+    const provider = getEvmProvider();
+
+    if (!provider) {
       throw new Error(
-        "Wallet not found. Open NOVA DEX in your wallet browser."
+        "Wallet provider not detected. Open NOVA DEX directly in the Trust Wallet or MetaMask browser."
       );
     }
+
+    activeProvider = provider;
+
+    registerWalletEvents(provider);
 
     if (!currentNetwork || !networks[currentNetwork]) {
       throw new Error(
@@ -501,9 +635,11 @@ async function connectEvmWallet() {
     }
 
     button.disabled = true;
-    status.textContent = "Connecting wallet...";
 
-    const accounts = await window.ethereum.request({
+    status.textContent =
+      "Requesting wallet connection...";
+
+    const accounts = await provider.request({
       method: "eth_requestAccounts"
     });
 
@@ -513,16 +649,18 @@ async function connectEvmWallet() {
 
     const config = networks[currentNetwork];
 
-    let chainId = await window.ethereum.request({
+    let chainId = await provider.request({
       method: "eth_chainId"
     });
 
     if (chainId.toLowerCase() !== config.chainId) {
+
       status.textContent =
         `Requesting ${config.name} network switch...`;
 
       try {
-        await window.ethereum.request({
+
+        await provider.request({
           method: "wallet_switchEthereumChain",
           params: [{
             chainId: config.chainId
@@ -533,7 +671,7 @@ async function connectEvmWallet() {
 
         if (switchError.code === 4902) {
 
-          await window.ethereum.request({
+          await provider.request({
             method: "wallet_addEthereumChain",
             params: [{
               chainId: config.chainId,
@@ -548,7 +686,7 @@ async function connectEvmWallet() {
             }]
           });
 
-          await window.ethereum.request({
+          await provider.request({
             method: "wallet_switchEthereumChain",
             params: [{
               chainId: config.chainId
@@ -561,7 +699,7 @@ async function connectEvmWallet() {
       }
     }
 
-    chainId = await window.ethereum.request({
+    chainId = await provider.request({
       method: "eth_chainId"
     });
 
@@ -574,6 +712,7 @@ async function connectEvmWallet() {
     await updateEvmBalance();
 
   } catch (error) {
+
     console.error("NOVA wallet connection error:", error);
 
     status.textContent =
@@ -582,6 +721,7 @@ async function connectEvmWallet() {
         : error.message || "Wallet connection failed.";
 
   } finally {
+
     button.disabled = false;
   }
 }
@@ -591,6 +731,7 @@ async function connectEvmWallet() {
 // =====================================
 
 function initializeEvm() {
+
   const networkSelect =
     document.getElementById("networkSelect");
 
@@ -600,8 +741,11 @@ function initializeEvm() {
   if (!networkSelect || !connectButton) return;
 
   networkSelect.addEventListener("change", () => {
+
     if (networks[networkSelect.value]) {
+
       renderEvmSwap(networkSelect.value);
+
       updateEvmBalance();
     }
   });
@@ -612,20 +756,46 @@ function initializeEvm() {
   );
 
   if (networks[networkSelect.value]) {
+
     renderEvmSwap(networkSelect.value);
+
     updateEvmBalance();
   }
 
-  if (window.ethereum && window.ethereum.on) {
+  // Detect provider available during page initialization
 
-    window.ethereum.on("accountsChanged", () => {
-      updateEvmBalance();
-    });
+  const provider = getEvmProvider();
 
-    window.ethereum.on("chainChanged", () => {
-      updateEvmBalance();
-    });
+  if (provider) {
+    activeProvider = provider;
+    registerWalletEvents(provider);
   }
+
+  // EIP-6963 wallet announcements
+
+  window.addEventListener(
+    "eip6963:announceProvider",
+    (event) => {
+
+      const announcedProvider =
+        event.detail?.provider;
+
+      if (!isValidProvider(announcedProvider)) return;
+
+      if (
+        announcedProvider.isTrust === true ||
+        announcedProvider.isTrustWallet === true
+      ) {
+        activeProvider = announcedProvider;
+        registerWalletEvents(announcedProvider);
+        updateEvmBalance();
+      }
+    }
+  );
+
+  window.dispatchEvent(
+    new Event("eip6963:requestProvider")
+  );
 }
 
 window.addEventListener("load", initializeEvm);
