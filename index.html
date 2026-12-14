@@ -41,13 +41,13 @@ nav a {
 
 main {
   max-width: 1100px;
-  margin: 70px auto;
+  margin: 60px auto;
   padding: 20px;
 }
 
 .hero {
   text-align: center;
-  margin-bottom: 55px;
+  margin-bottom: 45px;
 }
 
 .hero h1 {
@@ -62,6 +62,32 @@ main {
 .hero p {
   color: #aab4ca;
   font-size: 17px;
+}
+
+.network-select {
+  max-width: 480px;
+  margin: 0 auto 20px;
+  text-align: center;
+}
+
+.network-select label {
+  display: block;
+  color: #aab4ca;
+  margin-bottom: 8px;
+}
+
+select, input {
+  font-family: Arial, sans-serif;
+}
+
+.network-select select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1c2940;
+  color: #fff;
+  border: 1px solid #283651;
+  font-size: 16px;
 }
 
 .panel {
@@ -98,8 +124,33 @@ button:disabled {
   cursor: not-allowed;
 }
 
-input, select {
-  font-family: Arial, sans-serif;
+.wallet-panel {
+  max-width: 480px;
+  margin: 30px auto;
+  padding: 24px;
+  background: #111a2c;
+  border: 1px solid #283651;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.wallet-panel h2,
+#network-status h2 {
+  color: #8585ff;
+}
+
+.wallet-panel p,
+#network-status p {
+  color: #aab4ca;
+}
+
+#network-status {
+  margin: 30px auto;
+  padding: 20px;
+  background: #111a2c;
+  border: 1px solid #283651;
+  border-radius: 15px;
+  text-align: center;
 }
 
 footer {
@@ -133,7 +184,6 @@ footer {
 
 <header>
   <div class="logo">✦ NOVA DEX</div>
-
   <nav>
     <a href="#swap-panel">Trade</a>
     <a href="#network-status">Explore</a>
@@ -147,120 +197,58 @@ footer {
     <p>The Next Generation Decentralized Exchange.</p>
   </section>
 
-  <!-- NETWORK SELECTION -->
-
-  <section id="nova-networks"
-    style="max-width:480px;margin:0 auto 20px;text-align:center;">
-
-    <label for="networkSelect"
-      style="color:#aab4ca;display:block;margin-bottom:8px;">
-      Select Network
-    </label>
-
-    <select id="networkSelect"
-      style="padding:12px;border-radius:10px;
-      background:#1c2940;color:#fff;
-      border:1px solid #283651;width:100%;font-size:16px;">
-
+  <section class="network-select">
+    <label for="networkSelect">Select Network</label>
+    <select id="networkSelect">
       <option value="solana">Solana</option>
       <option value="ethereum">Ethereum</option>
       <option value="bsc">BNB Smart Chain</option>
-
     </select>
-
   </section>
 
-  <!-- SWAP PANEL -->
-
   <section class="panel" id="swap-panel">
-
     <h2 id="swapTitle">Swap on Solana</h2>
-
-    <!-- SOLANA SWAP -->
 
     <div id="solana-swap-wrap">
       <div id="jupiter-swap"
-        style="width:100%;min-height:600px;">
+           style="width:100%;min-height:600px;">
       </div>
     </div>
 
-    <!-- EVM SWAP -->
-
     <div id="evm-swap-wrap"
-      style="display:none;text-align:center;padding:10px 0;">
+         style="display:none;text-align:center;padding:10px 0;">
     </div>
-
   </section>
 
-  <!-- SOLANA WALLET -->
-
-  <section id="solana-wallet"
-    style="display:block;max-width:480px;margin:30px auto;
-    padding:24px;background:#111a2c;
-    border:1px solid #283651;border-radius:18px;
-    text-align:center;">
-
-    <h2 style="color:#8585ff;">
-      Solana Wallet Connection
-    </h2>
-
-    <p style="color:#aab4ca;">
-      Connect Phantom or Solflare
-    </p>
+  <section id="solana-wallet" class="wallet-panel">
+    <h2>Solana Wallet Connection</h2>
+    <p>Connect Phantom or Solflare</p>
 
     <button id="connectSolanaWallet" type="button">
       Connect Wallet
     </button>
 
-    <p id="solanaWalletStatus"
-      style="color:#aab4ca;margin-top:18px;">
-      Wallet not connected
-    </p>
-
+    <p id="solanaWalletStatus">Wallet not connected</p>
   </section>
 
-  <!-- EVM WALLET -->
-
   <section id="evm-wallet"
-    style="display:none;max-width:480px;margin:30px auto;
-    padding:24px;background:#111a2c;
-    border:1px solid #283651;border-radius:18px;
-    text-align:center;">
-
-    <h2 style="color:#8585ff;">
-      EVM Wallet Connection
-    </h2>
-
-    <p style="color:#aab4ca;">
-      Connect MetaMask or Trust Wallet
-    </p>
+           class="wallet-panel"
+           style="display:none;">
+    <h2>EVM Wallet Connection</h2>
+    <p>Connect MetaMask or Trust Wallet</p>
 
     <button id="connectEvmWallet" type="button">
       Connect Wallet
     </button>
 
-    <p id="evmWalletStatus"
-      style="color:#aab4ca;margin-top:18px;">
-      Wallet not connected
-    </p>
-
+    <p id="evmWalletStatus">Wallet not connected</p>
   </section>
 
-  <!-- NETWORK STATUS -->
-
-  <section id="network-status"
-    style="margin:30px auto;padding:20px;
-    background:#111a2c;border:1px solid #283651;
-    border-radius:15px;text-align:center;">
-
-    <h2 style="color:#8585ff;">
-      NOVA DEX Network Status
-    </h2>
-
-    <p id="networkMessage" style="color:#aab4ca;">
+  <section id="network-status">
+    <h2>NOVA DEX Network Status</h2>
+    <p id="networkMessage">
       Solana network selected. Swap powered by Jupiter.
     </p>
-
   </section>
 
 </main>
@@ -269,37 +257,16 @@ footer {
   © 2026 NOVA DEX. Built for the decentralized future.
 </footer>
 
-<!-- JUPITER PLUGIN -->
-
 <script src="https://plugin.jup.ag/plugin-v1.js"></script>
 
 <script>
-
-// NOVA DEX CONFIGURATION
-
 const NOVA_CONFIG = {
   platformFeeBps: 5,
-
-  feeAccount:
-    "HzyhCxUtQJMdnEBwiZ7xzemHnoyXNnzFtBPguXeYMm7c",
-
+  feeAccount: "HzyhCxUtQJMdnEBwiZ7xzemHnoyXNnzFtBPguXeYMm7c",
   solana: {
     rpc: "https://api.mainnet-beta.solana.com"
   }
 };
-
-
-// APPLICATION STATE
-
-const state = {
-  network: "solana",
-  evmAddress: null,
-  evmChainId: null,
-  jupiterReady: false
-};
-
-
-// PAGE ELEMENTS
 
 const els = {
   networkSelect: document.getElementById("networkSelect"),
@@ -309,14 +276,10 @@ const els = {
   evmWallet: document.getElementById("evm-wallet"),
   evmStatus: document.getElementById("evmWalletStatus"),
   networkMessage: document.getElementById("networkMessage"),
-  connectEvmBtn: document.getElementById("connectEvmWallet"),
   solanaWallet: document.getElementById("solana-wallet"),
   solanaStatus: document.getElementById("solanaWalletStatus"),
   connectSolanaBtn: document.getElementById("connectSolanaWallet")
 };
-
-
-// RESTORE LAST SELECTED NETWORK
 
 const savedNetwork = localStorage.getItem("novaSelectedNetwork");
 
@@ -326,228 +289,97 @@ const initialNetwork = ["solana", "ethereum", "bsc"].includes(savedNetwork)
 
 els.networkSelect.value = initialNetwork;
 
-
-// JUPITER INITIALIZATION
-
 function initJupiter() {
-
   if (!window.Jupiter) {
     console.warn("Jupiter plugin not loaded.");
     return;
   }
 
   window.Jupiter.init({
-
     displayMode: "integrated",
-
     integratedTargetId: "jupiter-swap",
-
     endpoint: NOVA_CONFIG.solana.rpc,
-
     platformFeeAndAccounts: {
       feeBps: NOVA_CONFIG.platformFeeBps,
-
       feeAccounts: new Map([
         ["default", NOVA_CONFIG.feeAccount]
       ])
     }
-
   });
-
-  state.jupiterReady = true;
 }
 
-
-// NETWORK SELECTION
-
-function setNetwork(net, requestSwitch = true) {
-
+function setNetwork(net) {
   if (!["solana", "ethereum", "bsc"].includes(net)) {
     return;
   }
-
-  state.network = net;
 
   localStorage.setItem("novaSelectedNetwork", net);
 
   const isSolana = net === "solana";
 
   els.swapTitle.textContent =
-    isSolana
+    net === "solana"
       ? "Swap on Solana"
       : net === "ethereum"
       ? "Swap on Ethereum"
       : "Swap on BNB Smart Chain";
 
-  els.solanaWrap.style.display =
-    isSolana ? "block" : "none";
-
-  els.evmWrap.style.display =
-    isSolana ? "none" : "block";
-
-  els.evmWallet.style.display =
-    isSolana ? "none" : "block";
-
-  els.solanaWallet.style.display =
-    isSolana ? "block" : "none";
-
+  els.solanaWrap.style.display = isSolana ? "block" : "none";
+  els.evmWrap.style.display = isSolana ? "none" : "block";
+  els.evmWallet.style.display = isSolana ? "none" : "block";
+  els.solanaWallet.style.display = isSolana ? "block" : "none";
 
   if (net === "solana") {
-
     els.networkMessage.textContent =
       "Solana network selected. Swap powered by Jupiter.";
-
   } else if (net === "ethereum") {
-
     els.networkMessage.textContent =
       "Ethereum selected. Swap powered by Uniswap V2.";
-
-  } else if (net === "bsc") {
-
+  } else {
     els.networkMessage.textContent =
       "BNB Smart Chain selected. Swap powered by PancakeSwap V2.";
-
   }
-
-
-  if (!isSolana && requestSwitch) {
-
-    switchOrAddNetwork(net).then(() => {
-
-      els.networkMessage.textContent =
-        net === "ethereum"
-          ? "Ethereum selected. Swap powered by Uniswap V2."
-          : "BNB Smart Chain selected. Swap powered by PancakeSwap V2.";
-
-    }).catch(error => {
-
-      els.evmStatus.textContent = error.message;
-
-    });
-
-  }
-
 }
 
-
-// NETWORK CHANGE EVENT
-
-els.networkSelect.addEventListener("change", function () {
-  setNetwork(this.value, true);
+els.networkSelect.addEventListener("change", function() {
+  setNetwork(this.value);
 });
 
-
-// SHORT WALLET ADDRESS
-
 function shortAddr(address) {
-
   return address.slice(0, 6) + "..." + address.slice(-4);
-
 }
 
-
-// SOLANA WALLET CONNECTION
-
 async function connectSolana() {
-
   try {
-
-    const provider =
-      window.phantom?.solana || window.solana;
+    const provider = window.phantom?.solana || window.solana;
 
     if (!provider) {
-
       els.solanaStatus.textContent =
-        "Phantom wallet not found. Please open NOVA DEX in your wallet browser.";
-
+        "Phantom wallet not found. Open NOVA DEX in your wallet browser.";
       return;
     }
 
     const response = await provider.connect();
-
     const publicKey = response.publicKey.toString();
 
     els.solanaStatus.textContent =
       "Connected: " + shortAddr(publicKey);
 
   } catch (error) {
-
-    if (error.code === 4001) {
-
-      els.solanaStatus.textContent =
-        "Connection rejected by user.";
-
-    } else {
-
-      els.solanaStatus.textContent =
-        "Connection failed: " +
-        (error.message || "unknown error");
-
-    }
-
+    els.solanaStatus.textContent =
+      error.code === 4001
+        ? "Connection rejected by user."
+        : "Connection failed: " + (error.message || "unknown error");
   }
-
 }
 
 els.connectSolanaBtn.addEventListener("click", connectSolana);
 
-
-// SWITCH BETWEEN MAINNET NETWORKS
-
-async function switchOrAddNetwork(net) {
-
-  if (!window.ethereum) {
-    throw new Error("Wallet not found.");
-  }
-
-  const chainId = net === "ethereum"
-    ? "0x1"
-    : net === "bsc"
-    ? "0x38"
-    : null;
-
-  if (!chainId) {
-    throw new Error("Unsupported network.");
-  }
-
-  try {
-
-    await window.ethereum.request({
-
-      method: "wallet_switchEthereumChain",
-
-      params: [{ chainId }]
-
-    });
-
-    return true;
-
-  } catch (error) {
-
-    if (error.code === 4001) {
-      throw new Error("Network switch rejected by user.");
-    }
-
-    throw error;
-
-  }
-
-}
-
-
-// INITIALIZE PAGE
-
-window.addEventListener("load", function () {
-
-  setNetwork(initialNetwork, false);
-
+window.addEventListener("load", function() {
+  setNetwork(initialNetwork);
   initJupiter();
-
 });
-
 </script>
-
-<!-- EVM SWAP MODULE -->
 
 <script type="module" src="./evm-swap.js"></script>
 
