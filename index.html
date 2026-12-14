@@ -8,9 +8,7 @@
 <title>NOVA DEX</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -55,9 +53,7 @@ main {
   margin: 10px;
 }
 
-.hero h1 span {
-  color: #8585ff;
-}
+.hero h1 span { color: #8585ff; }
 
 .hero p {
   color: #aab4ca;
@@ -76,9 +72,7 @@ main {
   margin-bottom: 8px;
 }
 
-select, input {
-  font-family: Arial, sans-serif;
-}
+select, input { font-family: Arial, sans-serif; }
 
 .network-select select {
   width: 100%;
@@ -99,9 +93,7 @@ select, input {
   border-radius: 20px;
 }
 
-.panel h2 {
-  margin-top: 0;
-}
+.panel h2 { margin-top: 0; }
 
 button {
   width: 100%;
@@ -115,9 +107,7 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #6267eb;
-}
+button:hover { background: #6267eb; }
 
 button:disabled {
   opacity: 0.6;
@@ -135,14 +125,10 @@ button:disabled {
 }
 
 .wallet-panel h2,
-#network-status h2 {
-  color: #8585ff;
-}
+#network-status h2 { color: #8585ff; }
 
 .wallet-panel p,
-#network-status p {
-  color: #aab4ca;
-}
+#network-status p { color: #aab4ca; }
 
 #network-status {
   margin: 30px auto;
@@ -160,22 +146,16 @@ footer {
 }
 
 @media(max-width:600px) {
-  .hero h1 {
-    font-size: 38px;
-  }
+  .hero h1 { font-size: 38px; }
 
   nav a {
     margin-left: 8px;
     font-size: 12px;
   }
 
-  main {
-    margin-top: 35px;
-  }
+  main { margin-top: 35px; }
 
-  .panel {
-    padding: 20px;
-  }
+  .panel { padding: 20px; }
 }
 </style>
 </head>
@@ -203,6 +183,7 @@ footer {
       <option value="solana">Solana</option>
       <option value="ethereum">Ethereum</option>
       <option value="bsc">BNB Smart Chain</option>
+      <option value="bscTestnet">BNB Smart Chain Testnet</option>
     </select>
   </section>
 
@@ -281,9 +262,16 @@ const els = {
   connectSolanaBtn: document.getElementById("connectSolanaWallet")
 };
 
+const supportedNetworks = [
+  "solana",
+  "ethereum",
+  "bsc",
+  "bscTestnet"
+];
+
 const savedNetwork = localStorage.getItem("novaSelectedNetwork");
 
-const initialNetwork = ["solana", "ethereum", "bsc"].includes(savedNetwork)
+const initialNetwork = supportedNetworks.includes(savedNetwork)
   ? savedNetwork
   : "solana";
 
@@ -309,36 +297,34 @@ function initJupiter() {
 }
 
 function setNetwork(net) {
-  if (!["solana", "ethereum", "bsc"].includes(net)) {
-    return;
-  }
+  if (!supportedNetworks.includes(net)) return;
 
   localStorage.setItem("novaSelectedNetwork", net);
 
   const isSolana = net === "solana";
 
-  els.swapTitle.textContent =
-    net === "solana"
-      ? "Swap on Solana"
-      : net === "ethereum"
-      ? "Swap on Ethereum"
-      : "Swap on BNB Smart Chain";
+  const titles = {
+    solana: "Swap on Solana",
+    ethereum: "Swap on Ethereum",
+    bsc: "Swap on BNB Smart Chain",
+    bscTestnet: "Swap on BNB Smart Chain Testnet"
+  };
+
+  els.swapTitle.textContent = titles[net];
 
   els.solanaWrap.style.display = isSolana ? "block" : "none";
   els.evmWrap.style.display = isSolana ? "none" : "block";
   els.evmWallet.style.display = isSolana ? "none" : "block";
   els.solanaWallet.style.display = isSolana ? "block" : "none";
 
-  if (net === "solana") {
-    els.networkMessage.textContent =
-      "Solana network selected. Swap powered by Jupiter.";
-  } else if (net === "ethereum") {
-    els.networkMessage.textContent =
-      "Ethereum selected. Swap powered by Uniswap V2.";
-  } else {
-    els.networkMessage.textContent =
-      "BNB Smart Chain selected. Swap powered by PancakeSwap V2.";
-  }
+  const messages = {
+    solana: "Solana network selected. Swap powered by Jupiter.",
+    ethereum: "Ethereum selected. Swap powered by Uniswap V2.",
+    bsc: "BNB Smart Chain selected. Swap powered by PancakeSwap V2.",
+    bscTestnet: "BNB Smart Chain Testnet selected. TEST MODE — no real funds."
+  };
+
+  els.networkMessage.textContent = messages[net];
 }
 
 els.networkSelect.addEventListener("change", function() {
