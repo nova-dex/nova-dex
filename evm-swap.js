@@ -1,7 +1,6 @@
 
 import {
   createPublicClient,
-  custom,
   http,
   parseAbi,
   parseEther,
@@ -15,7 +14,7 @@ import {
   mainnet
 } from "https://esm.sh/viem@2.21.54/chains";
 
-// NOVA DEX — Mainnet only
+// NOVA DEX — EVM NETWORKS
 
 const BNB_ROUTER =
   "0x10ED43C718714eb63d5aA57B78B54704E256024E";
@@ -46,7 +45,8 @@ const networks = {
     chain: mainnet,
     rpc: "https://ethereum-rpc.publicnode.com",
     dex: "Uniswap V2",
-    chainId: "0x1"
+    chainId: "0x1",
+    explorer: "https://etherscan.io"
   },
 
   bsc: {
@@ -57,14 +57,18 @@ const networks = {
     chain: bsc,
     rpc: "https://bsc-dataseed.binance.org",
     dex: "PancakeSwap V2",
-    chainId: "0x38"
+    chainId: "0x38",
+    explorer: "https://bscscan.com"
   }
 };
 
 let currentNetwork = null;
 
+// RENDER SWAP INTERFACE
+
 function renderEvmSwap(networkName) {
-  const root = document.getElementById("evm-swap-wrap");
+  const root =
+    document.getElementById("evm-swap-wrap");
 
   if (!root || !networks[networkName]) return;
 
@@ -201,7 +205,9 @@ function renderEvmSwap(networkName) {
       const slippageBps = 50;
 
       const minAmountOut =
-        amounts[1] * BigInt(10000 - slippageBps) / 10000n;
+        amounts[1] *
+        BigInt(10000 - slippageBps) /
+        10000n;
 
       result.textContent =
         "Estimated output: " +
@@ -221,6 +227,8 @@ function renderEvmSwap(networkName) {
     }
   });
 }
+
+// CHECK WALLET AND NETWORK
 
 async function updateEvmBalance() {
   const status =
@@ -273,6 +281,8 @@ async function updateEvmBalance() {
       accounts[0].slice(0, 6) +
       "..." +
       accounts[0].slice(-4) +
+      " | Chain ID: " +
+      chainId +
       " | " +
       config.symbol +
       " Balance: " +
@@ -285,6 +295,8 @@ async function updateEvmBalance() {
     status.textContent = "Unable to read wallet status.";
   }
 }
+
+// CONNECT WALLET AND REQUEST NETWORK SWITCH
 
 async function connectEvmWallet() {
   const status =
@@ -301,11 +313,79 @@ async function connectEvmWallet() {
     }
 
     button.disabled = true;
-    status.textContent = "Waiting for wallet approval...";
+    status.textContent = "Connecting wallet...";
 
-    await window.ethereum.request({
+    const accounts = await window.ethereum.request({
       method: "eth_requestAccounts"
     });
+
+    if (!accounts || accounts.length === 0) {
+      throw new Error("No wallet account found.");
+    }
+
+    const config = networks[currentNetwork];
+
+    if (!config) {
+      throw new Error("Please select a supported network.");
+    }
+
+    let chainId = await window.ethereum.request({
+      method: "eth_chainId"
+    });
+
+    if (chainId.toLowerCase() !== config.chainId) {
+      status.textContent =
+        `Requesting ${config.name} network switch...`;
+
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{
+            chainId: config.chainId
+          }]
+        });
+
+      } catch (switchError) {
+
+        if (switchError.code === 4902) {
+
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: config.chainId,
+              chainName: config.name,
+              nativeCurrency: {
+                name: config.symbol,
+                symbol: config.symbol,
+                decimals: 18
+              },
+              rpcUrls: [config.rpc],
+              blockExplorerUrls: [config.explorer]
+            }]
+          });
+
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{
+              chainId: config.chainId
+            }]
+          });
+
+        } else {
+          throw switchError;
+        }
+      }
+    }
+
+    chainId = await window.ethereum.request({
+      method: "eth_chainId"
+    });
+
+    if (chainId.toLowerCase() !== config.chainId) {
+      throw new Error(
+        `Please switch to ${config.name} in your wallet.`
+      );
+    }
 
     await updateEvmBalance();
 
@@ -314,13 +394,15 @@ async function connectEvmWallet() {
 
     status.textContent =
       error.code === 4001
-        ? "Wallet connection rejected."
+        ? "Wallet connection or network switch rejected."
         : error.message || "Wallet connection failed.";
 
   } finally {
     button.disabled = false;
   }
 }
+
+// INITIALIZE NOVA DEX
 
 function initializeEvm() {
   const networkSelect =
@@ -343,13 +425,13 @@ function initializeEvm() {
     connectEvmWallet
   );
 
-  // Initialize saved network on first page load
   if (networks[networkSelect.value]) {
     renderEvmSwap(networkSelect.value);
     updateEvmBalance();
   }
 
   if (window.ethereum && window.ethereum.on) {
+
     window.ethereum.on("accountsChanged", () => {
       updateEvmBalance();
     });
