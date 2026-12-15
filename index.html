@@ -15,6 +15,22 @@ body {
   background: #080d19;
   color: #fff;
   font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 10px;
+  z-index: 1000;
+  background: #fff;
+  color: #080d19;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 10px;
 }
 
 header {
@@ -22,25 +38,24 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #202b40;
+  border-bottom: 1px solid #34425b;
 }
 
 .logo {
   font-size: 26px;
   font-weight: bold;
-  color: #7c83ff;
+  color: #a5aaff;
 }
 
 nav a {
-  color: #c6cce0;
+  color: #e0e5f2;
   text-decoration: none;
   margin-left: 22px;
 }
 
-main {
-  max-width: 1100px;
-  margin: 60px auto;
-  padding: 20px;
+nav a:hover {
+  color: #b8bcff;
+  text-decoration: underline;
 }
 
 .hero {
@@ -53,11 +68,17 @@ main {
   margin: 10px;
 }
 
-.hero h1 span { color: #8585ff; }
+.hero h1 span { color: #a5aaff; }
 
 .hero p {
-  color: #aab4ca;
+  color: #d0d7e8;
   font-size: 17px;
+}
+
+main {
+  max-width: 1100px;
+  margin: 60px auto;
+  padding: 20px;
 }
 
 .network-select {
@@ -68,11 +89,13 @@ main {
 
 .network-select label {
   display: block;
-  color: #aab4ca;
+  color: #d0d7e8;
   margin-bottom: 8px;
 }
 
-select, input { font-family: Arial, sans-serif; }
+select, input {
+  font-family: Arial, sans-serif;
+}
 
 .network-select select {
   width: 100%;
@@ -80,7 +103,7 @@ select, input { font-family: Arial, sans-serif; }
   border-radius: 10px;
   background: #1c2940;
   color: #fff;
-  border: 1px solid #283651;
+  border: 1px solid #52627e;
   font-size: 16px;
 }
 
@@ -89,7 +112,7 @@ select, input { font-family: Arial, sans-serif; }
   margin: auto;
   padding: 28px;
   background: #111a2c;
-  border: 1px solid #283651;
+  border: 1px solid #52627e;
   border-radius: 20px;
 }
 
@@ -100,18 +123,22 @@ button {
   padding: 17px;
   border: 0;
   border-radius: 12px;
-  background: #777aff;
-  color: white;
+  background: #5559d6;
+  color: #fff;
   font-size: 17px;
   font-weight: bold;
   cursor: pointer;
 }
 
-button:hover { background: #6267eb; }
+button:hover {
+  background: #4549bd;
+}
 
 button:disabled {
-  opacity: 0.6;
+  background: #414a61;
+  color: #e0e5f2;
   cursor: not-allowed;
+  opacity: 1;
 }
 
 .wallet-panel {
@@ -119,30 +146,44 @@ button:disabled {
   margin: 30px auto;
   padding: 24px;
   background: #111a2c;
-  border: 1px solid #283651;
+  border: 1px solid #52627e;
   border-radius: 18px;
   text-align: center;
 }
 
 .wallet-panel h2,
-#network-status h2 { color: #8585ff; }
+#network-status h2 {
+  color: #a5aaff;
+}
 
 .wallet-panel p,
-#network-status p { color: #aab4ca; }
+#network-status p {
+  color: #d0d7e8;
+}
 
 #network-status {
   margin: 30px auto;
   padding: 20px;
   background: #111a2c;
-  border: 1px solid #283651;
+  border: 1px solid #52627e;
   border-radius: 15px;
   text-align: center;
 }
 
 footer {
   text-align: center;
-  color: #8290a8;
+  color: #c0c9dc;
   padding: 40px;
+}
+
+/* Keyboard accessibility */
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
 }
 
 @media(max-width:600px) {
@@ -162,32 +203,52 @@ footer {
 
 <body>
 
+<a class="skip-link" href="#main-content">
+  Skip to main content
+</a>
+
 <header>
-  <div class="logo">✦ NOVA DEX</div>
-  <nav>
+  <div class="logo" role="img" aria-label="NOVA DEX">
+    ✦ NOVA DEX
+  </div>
+
+  <nav aria-label="Main navigation">
     <a href="#swap-panel">Trade</a>
     <a href="#network-status">Explore</a>
   </nav>
 </header>
 
-<main>
+<main id="main-content">
 
-  <section class="hero">
-    <h1>Trade Beyond <span>Limits.</span></h1>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">
+      Trade Beyond <span>Limits.</span>
+    </h1>
     <p>The Next Generation Decentralized Exchange.</p>
   </section>
 
-  <section class="network-select">
-    <label for="networkSelect">Select Network</label>
-    <select id="networkSelect">
+  <section class="network-select"
+           aria-labelledby="network-label">
+
+    <label id="network-label" for="networkSelect">
+      Select Network
+    </label>
+
+    <select id="networkSelect"
+            aria-label="Select blockchain network">
+
       <option value="solana">Solana</option>
       <option value="ethereum">Ethereum</option>
       <option value="bsc">BNB Smart Chain</option>
       <option value="bscTestnet">BNB Smart Chain Testnet</option>
+
     </select>
   </section>
 
-  <section class="panel" id="swap-panel">
+  <section class="panel"
+           id="swap-panel"
+           aria-labelledby="swapTitle">
+
     <h2 id="swapTitle">Swap on Solana</h2>
 
     <div id="solana-swap-wrap">
@@ -199,37 +260,80 @@ footer {
     <div id="evm-swap-wrap"
          style="display:none;text-align:center;padding:10px 0;">
     </div>
+
   </section>
 
-  <section id="solana-wallet" class="wallet-panel">
-    <h2>Solana Wallet Connection</h2>
+  <section id="solana-wallet"
+           class="wallet-panel"
+           aria-labelledby="solana-wallet-title">
+
+    <h2 id="solana-wallet-title">
+      Solana Wallet Connection
+    </h2>
+
     <p>Connect Phantom or Solflare</p>
 
-    <button id="connectSolanaWallet" type="button">
+    <button id="connectSolanaWallet"
+            type="button"
+            aria-label="Connect Phantom or Solflare wallet">
+
       Connect Wallet
+
     </button>
 
-    <p id="solanaWalletStatus">Wallet not connected</p>
+    <p id="solanaWalletStatus"
+       role="status"
+       aria-live="polite"
+       aria-atomic="true">
+      Wallet not connected
+    </p>
+
   </section>
 
   <section id="evm-wallet"
            class="wallet-panel"
-           style="display:none;">
-    <h2>EVM Wallet Connection</h2>
+           style="display:none;"
+           aria-labelledby="evm-wallet-title">
+
+    <h2 id="evm-wallet-title">
+      EVM Wallet Connection
+    </h2>
+
     <p>Connect MetaMask or Trust Wallet</p>
 
-    <button id="connectEvmWallet" type="button">
+    <button id="connectEvmWallet"
+            type="button"
+            aria-label="Connect MetaMask or Trust Wallet">
+
       Connect Wallet
+
     </button>
 
-    <p id="evmWalletStatus">Wallet not connected</p>
+    <p id="evmWalletStatus"
+       role="status"
+       aria-live="polite"
+       aria-atomic="true">
+      Wallet not connected
+    </p>
+
   </section>
 
-  <section id="network-status">
-    <h2>NOVA DEX Network Status</h2>
-    <p id="networkMessage">
+  <section id="network-status"
+           aria-labelledby="network-status-title">
+
+    <h2 id="network-status-title">
+      NOVA DEX Network Status
+    </h2>
+
+    <p id="networkMessage"
+       role="status"
+       aria-live="polite"
+       aria-atomic="true">
+
       Solana network selected. Swap powered by Jupiter.
+
     </p>
+
   </section>
 
 </main>
