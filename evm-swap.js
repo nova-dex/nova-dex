@@ -622,9 +622,9 @@ async function connectEvmWallet() {
     const provider = getEvmProvider();
 
     if (!provider) {
-      throw new Error(
-        "Wallet provider not detected. Open NOVA DEX directly in the Trust Wallet or MetaMask browser."
-      );
+  await appKit.open();
+  return;
+}
     }
 
     activeProvider = provider;
