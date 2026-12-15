@@ -1,3 +1,4 @@
+
 {
   "name": "nova-dex",
   "version": "1.0.0",
@@ -12,6 +13,9 @@
     "vite": "latest"
   },
   "dependencies": {
-    "viem": "2.37.13"
+    "viem": "2.37.13",
+    "@reown/appkit": "2.0.0",
+    "@reown/appkit-adapter-ethers": "2.0.0",
+    "ethers": "6.13.2"
   }
 }
