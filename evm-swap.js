@@ -15,7 +15,7 @@ import {
   bscTestnet,
   mainnet
 } from "https://esm.sh/viem@2.21.54/chains";
-
+import { appKit } from "./appkit.js";
 // =====================================
 // NOVA DEX — NETWORK CONFIGURATION
 // =====================================
