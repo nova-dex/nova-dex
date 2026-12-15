@@ -98,7 +98,10 @@ function isValidProvider(provider) {
 }
 
 function getEvmProvider() {
-
+  // EIP-6963 ile algılanan aktif cüzdanı kullan
+  if (isValidProvider(activeProvider)) {
+    return activeProvider;
+  }
   // 1. Trust Wallet official in-app provider
 
   const trustProvider =
